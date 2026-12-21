@@ -2977,3 +2977,65 @@ input.mono {
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
 }
+
+/* ---------- Rename preview ---------- */
+.rename-bar {
+  margin: 8px 0;
+}
+.rename-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.rename-list > li {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.rename-list > li:last-child {
+  border-bottom: 0;
+}
+.rename-list > li.skipped .rename-changes {
+  opacity: 0.45;
+}
+.rename-changes {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 0.84rem;
+}
+.rename-change {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+.rename-kind {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rename-from,
+.rename-to {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.rename-from {
+  color: var(--muted);
+}
+.rename-arrow {
+  color: var(--muted);
+}
+.rename-problem {
+  color: var(--warn);
+}
+@media (max-width: 700px) {
+  .rename-change {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rename-arrow {
+    display: none;
+  }
+}

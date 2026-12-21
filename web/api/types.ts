@@ -38,6 +38,18 @@ export interface Settings {
   multi_episode_style: MultiEpisodeStyle;
 }
 
+/** GET …/rename: what renaming one movie or series to the naming formats would do. */
+export interface RenamePlan {
+  media_type: MediaType;
+  id: number;
+  title: string;
+  path: string;                      // folder now
+  new_path: string;                  // folder after (same when it stays)
+  files: { from: string; to: string }[]; // absolute paths; files that only move with their folder aren't listed
+  problems: string[];                // why something won't be renamed (name taken, folder shared)
+}
+export interface RenameOutcome { renamed: number; failed: { title: string; error: string }[] }
+
 export type ColonReplacement = "delete" | "dash" | "space_dash" | "space_dash_space" | "smart";
 export type MultiEpisodeStyle = "extend" | "duplicate" | "repeat" | "scene" | "range" | "prefixed_range";
 
@@ -231,7 +243,7 @@ export interface TorrentInfo {             // straight from the torrent daemon
   files: { path: string; size: number; downloaded: number }[];
 }
 
-export type HistoryEvent = "grabbed" | "imported" | "download_failed" | "deleted" | "requested" | "approved" | "declined" | "found" | "missing";
+export type HistoryEvent = "grabbed" | "imported" | "download_failed" | "deleted" | "requested" | "approved" | "declined" | "found" | "missing" | "renamed";
 export interface HistoryItem {
   id: number; event: HistoryEvent; media_type: MediaType | null;
   movie_id: number | null; series_id: number | null; episode_id: number | null;
