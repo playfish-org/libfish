@@ -1,0 +1,232 @@
+// Types mirrored verbatim from docs/API.md (v1 contract). Keep in sync with that file.
+
+export type Role = "admin" | "user";
+export interface User { id: number; username: string; role: Role; created_at: string }
+
+export type MediaType = "movie" | "tv";
+
+export interface Settings {
+  tmdb_api_key: string;              // TMDB v3 API key (or v4 read token); empty = use the built-in key
+  readonly tmdb_built_in_key?: boolean; // read-only: this build has a TMDB key compiled in
+  torrent_url: string;               // e.g. "http://argus-torrent:9091"
+  torrent_api_key: string;
+  plex_url: string;                  // "" = disabled
+  plex_token: string;
+  flaresolverr_url: string;           // FlareSolverr for sites behind Cloudflare/DDoS-Guard; "" = off
+  import_mode: "hardlink" | "copy" | "move";
+  rss_interval_minutes: number;      // 0 = disabled
+  hunter_enabled: boolean;
+  hunter_interval_minutes: number;
+  hunter_missing_per_run: number;
+  hunter_upgrades_per_run: number;
+  hunter_max_searches_per_hour: number;
+  auto_approve_admin_requests: boolean;
+  min_seeders: number;
+}
+
+export interface TestResult { ok: boolean; message: string }
+
+export interface RootFolder { id: number; path: string; media_type: MediaType; free_space: number | null }
+
+export interface Quality { id: string; name: string; resolution: number; source: string; rank: number }
+// id examples: "webdl-1080p", "bluray-2160p", "remux-1080p", "hdtv-720p", "unknown"
+
+export interface QualityProfile {
+  id: number; name: string;
+  qualities: string[];        // allowed Quality ids
+  cutoff: string;             // Quality id; upgrades stop once reached
+  upgrade_allowed: boolean;
+}
+
+export type IndexerKind = "torznab" | "definition";
+export type SettingValue = string | boolean | string[];
+
+export interface Indexer {
+  id: number; name: string;
+  kind: IndexerKind;          // Torznab feed, or a built-in site definition (Cardigann YAML)
+  definition: string | null;  // kind "definition": catalog id, e.g. "1337x"
+  url: string;                // torznab: endpoint, e.g. "http://jackett:9117/api/v2.0/indexers/x/results/torznab/"
+                              // definition: the site address to use, one of CatalogEntry.links
+  api_key: string;            // torznab only
+  settings: Record<string, SettingValue>; // definition only: values for CatalogEntry.settings, by name
+  categories: number[];       // Torznab cats, e.g. [2000, 5000]; empty = movies and TV
+  enabled: boolean;
+  priority: number;           // lower = preferred on ties
+  // read-only status
+  last_error: string | null;
+  disabled_until: string | null;
+  added_at: string | null;
+  last_ok_at: string | null;           // last successful search or test (null = never)
+}
+
+/** A site Argus can search itself, from the definition catalog (Prowlarr's Cardigann definitions). */
+export interface CatalogEntry {
+  id: string; name: string; description: string;
+  language: string;           // e.g. "en-US"
+  type: "public" | "semi-private" | "private";
+  links: string[];            // site addresses; the first is the default
+  settings: DefinitionSetting[];
+  supported: boolean;         // false = Argus can't use it yet (sites that need a login come later)
+}
+
+export interface DefinitionSetting {
+  name: string;
+  // text/password: free text · checkbox: boolean · select: one of options · multi-select: several of options
+  // info*: read-only help shown in the form (label = heading, default = HTML text; info_flaresolverr/info_cookie/
+  // info_useragent/info_category_8000 have no text of their own, the UI shows a standard sentence)
+  type: "text" | "password" | "checkbox" | "select" | "multi-select" | "info" | (string & {});
+  label: string | null;
+  default: SettingValue | null;
+  options: { value: string; label: string }[] | null;  // select / multi-select
+}
+
+export interface Release {
+  guid: string;
+  title: string;
+  indexer_id: number; indexer: string;
+  download_url: string;       // magnet or http(s) .torrent url
+  info_url: string | null;
+  size: number; seeders: number; leechers: number;
+  published: string | null;
+  quality: Quality;
+  // parse results
+  parsed_title: string; year: number | null;
+  season: number | null; episodes: number[]; full_season: boolean;
+  // decision for the item it was searched for (absent for plain manual search)
+  approved?: boolean;
+  rejections?: string[];
+}
+
+export type MovieStatus = "missing" | "downloading" | "downloaded";
+export interface Movie {
+  id: number; tmdb_id: number; imdb_id: string | null;
+  title: string; year: number | null; overview: string;
+  poster_url: string | null; backdrop_url: string | null;
+  monitored: boolean; quality_profile_id: number; root_folder_id: number;
+  path: string; status: MovieStatus;
+  file: MediaFile | null;
+  added_at: string;
+}
+export interface MediaFile { path: string; size: number; quality: Quality; imported_at: string }
+
+export interface Series {
+  id: number; tmdb_id: number; title: string; year: number | null; overview: string;
+  poster_url: string | null; backdrop_url: string | null;
+  status: "continuing" | "ended" | "unknown";
+  monitored: boolean; quality_profile_id: number; root_folder_id: number; path: string;
+  episode_count: number; episode_file_count: number;   // counts exclude specials (season 0)
+  added_at: string;
+}
+export interface Episode {
+  id: number; series_id: number; season: number; episode: number;
+  title: string; air_date: string | null; overview: string;
+  monitored: boolean; status: "missing" | "downloading" | "downloaded" | "unaired";
+  file: MediaFile | null;
+}
+export interface SeriesDetail extends Series { seasons: { season: number; monitored: boolean; episodes: Episode[] }[] }
+
+/** One page of TMDB-backed Discover results (20 per page, at most 500 pages). */
+export interface DiscoverPage {
+  results: DiscoverItem[];
+  page: number;
+  total_pages: number;
+}
+
+export interface DiscoverItem {
+  media_type: MediaType; tmdb_id: number; title: string; year: number | null;
+  overview: string; poster_url: string | null; backdrop_url: string | null;
+  vote_average: number | null;
+  library_id: number | null;                 // Movie.id / Series.id if in library
+  available: boolean;                        // in library with file(s)
+  request: Request | null;                   // latest request for this item, if any
+}
+export interface DiscoverDetail extends DiscoverItem {
+  genres: string[]; runtime: number | null;
+  seasons: { season: number; name: string; episode_count: number; air_date: string | null }[];  // tv only
+}
+
+export type RequestStatus = "pending" | "approved" | "declined" | "available";
+export interface Request {
+  id: number; user: { id: number; username: string };
+  media_type: MediaType; tmdb_id: number; title: string; year: number | null; poster_url: string | null;
+  seasons: number[] | null;    // tv: requested seasons; null = all
+  status: RequestStatus; created_at: string; updated_at: string;
+}
+
+export type DownloadStatus = "queued" | "downloading" | "importing" | "imported" | "failed" | "removed";
+export interface QueueItem {
+  id: number; info_hash: string; title: string;
+  media_type: MediaType; movie_id: number | null; series_id: number | null; episode_ids: number[];
+  media_title: string;               // "The Matrix (1999)" or "Severance S02E03"
+  quality: Quality; size: number; indexer: string | null;
+  status: DownloadStatus;
+  progress: number;                  // 0..1, live from torrent daemon
+  download_rate: number; eta: number | null; torrent_state: string | null;
+  error: string | null; added_at: string;
+}
+
+export interface TorrentInfo {             // straight from the torrent daemon
+  info_hash: string; name: string;
+  state: "metadata" | "checking" | "downloading" | "seeding" | "paused" | "completed" | "error";
+  category: string | null; save_path: string; content_path: string;
+  total_size: number; downloaded: number; uploaded: number; progress: number;
+  download_rate: number; upload_rate: number; peers: number; seeds: number; ratio: number;
+  eta: number | null; added_at: number; completed_at: number | null; error: string | null;
+  files: { path: string; size: number; downloaded: number }[];
+}
+
+export type HistoryEvent = "grabbed" | "imported" | "download_failed" | "deleted" | "requested" | "approved" | "declined";
+export interface HistoryItem {
+  id: number; event: HistoryEvent; media_type: MediaType | null;
+  movie_id: number | null; series_id: number | null; episode_id: number | null;
+  title: string; message: string; created_at: string;
+}
+
+export interface WantedItem {                     // used by /wanted/*
+  media_type: MediaType; movie_id: number | null; episode_id: number | null; series_id: number | null;
+  title: string;                           // display title
+  air_date: string | null; current_quality: Quality | null; cutoff: string;
+}
+
+export interface Task { name: string; label: string; interval_minutes: number; last_run: string | null; next_run: string | null; running: boolean; last_result: string | null }
+export interface SystemStatus {
+  version: string; torrent: TestResult; plex: TestResult | null; tmdb: TestResult;
+  tasks: Task[];
+  hunter: { searches_last_hour: number; last_run: string | null };
+}
+
+export interface Page<T> { items: T[]; total: number; page: number; page_size: number }
+
+// ---- Request / response shapes from the endpoint tables ----
+
+export interface AuthStatus { setup_required: boolean; user: User | null }
+export interface Credentials { username: string; password: string }
+export interface NewUser { username: string; password: string; role: Role }
+export interface UserUpdate { password?: string; role?: Role }
+
+export type TestTarget = "torrent" | "plex" | "tmdb" | "flaresolverr";
+export type NewRootFolder = { path: string; media_type: MediaType };
+export type ProfileInput = Omit<QualityProfile, "id">;
+export type IndexerInput = Omit<Indexer, "id" | "last_error" | "disabled_until" | "added_at" | "last_ok_at">;
+
+export interface GrabRequest { release: Release; movie_id?: number; series_id?: number; episode_ids?: number[] }
+
+export interface NewRequest { media_type: MediaType; tmdb_id: number; seasons?: number[] }
+export interface ApproveRequest { quality_profile_id?: number; root_folder_id?: number }
+
+export interface NewMovie { tmdb_id: number; quality_profile_id: number; root_folder_id: number; monitored: boolean; search_now: boolean }
+export interface MediaUpdate { monitored?: boolean; quality_profile_id?: number }
+export type MonitorOption = "all" | "future" | "none" | "seasons";
+export interface NewSeries {
+  tmdb_id: number; quality_profile_id: number; root_folder_id: number; monitored: boolean;
+  monitor: MonitorOption; seasons?: number[]; search_now: boolean;
+}
+export interface MovieSearchResult { grabbed: Release | null; message: string }
+export interface SeriesSearchResult { grabbed: Release[]; message: string }
+
+export interface BlocklistItem { id: number; title: string; indexer: string; created_at: string }
+export interface AddTorrent { magnet?: string; url?: string; category?: string }
+
+export type TaskName = "rss" | "downloads" | "hunter" | "refresh_series" | "plex_sync";
+export type DiscoverTrendingType = MediaType | "all";
+export type MediaRequest = Request;
