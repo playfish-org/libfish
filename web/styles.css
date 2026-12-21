@@ -2915,3 +2915,8 @@ a.dd-provider:hover {
   word-break: break-word;
   min-width: 220px;
 }
+
+.check.disabled {
+  opacity: 0.6;
+  cursor: default;
+}
