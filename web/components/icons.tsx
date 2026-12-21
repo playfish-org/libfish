@@ -213,6 +213,17 @@ export const Icons = {
       <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" />
     </Svg>
   ),
+  clock: (
+    <Svg>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </Svg>
+  ),
+  close: (
+    <Svg>
+      <path d="M7 7l10 10M17 7L7 17" />
+    </Svg>
+  ),
   chevronLeft: (
     <Svg>
       <path d="M15 6l-6 6 6 6" />

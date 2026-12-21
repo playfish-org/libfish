@@ -1193,6 +1193,35 @@ input[type="checkbox"] {
   gap: 6px;
   flex-wrap: wrap;
 }
+.card-status {
+  margin-left: auto;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.card-status svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.6;
+}
+.card-status-available {
+  background: #22a352;
+}
+.card-status-requested {
+  background: #5b6ee8;
+}
+.card-status-pending {
+  background: #d98a1c;
+}
+.card-status-declined {
+  background: #d4544a;
+}
 .media-card-badges .badge {
   backdrop-filter: blur(8px);
   background: rgba(8, 12, 16, 0.72);
@@ -2863,4 +2892,26 @@ a.dd-provider:hover {
   .shelf-arrows {
     display: none;
   }
+}
+
+/* ---------- library scan: names it could not add ---------- */
+.unmatched {
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--surface-2);
+}
+.unmatched summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--warn);
+}
+.unmatched .table-wrap {
+  max-height: 420px;
+  overflow: auto;
+}
+.unmatched-name {
+  word-break: break-word;
+  min-width: 220px;
 }

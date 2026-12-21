@@ -17,6 +17,8 @@ export interface Settings {
   import_mode: "hardlink" | "copy" | "move";
   rss_interval_minutes: number;      // 0 = disabled
   hunter_enabled: boolean;
+  library_scan_interval_minutes: number; // 0 = never; scans the root folders for files added/removed outside Argus
+  library_scan_add_new: boolean;          // add unknown folders to the library (matched on TMDB by name)
   hunter_interval_minutes: number;
   hunter_missing_per_run: number;
   hunter_upgrades_per_run: number;
@@ -202,7 +204,7 @@ export interface TorrentInfo {             // straight from the torrent daemon
   files: { path: string; size: number; downloaded: number }[];
 }
 
-export type HistoryEvent = "grabbed" | "imported" | "download_failed" | "deleted" | "requested" | "approved" | "declined";
+export type HistoryEvent = "grabbed" | "imported" | "download_failed" | "deleted" | "requested" | "approved" | "declined" | "found" | "missing";
 export interface HistoryItem {
   id: number; event: HistoryEvent; media_type: MediaType | null;
   movie_id: number | null; series_id: number | null; episode_id: number | null;
@@ -215,6 +217,8 @@ export interface WantedItem {                     // used by /wanted/*
   air_date: string | null; current_quality: Quality | null; cutoff: string;
 }
 
+/** A folder or file in a root folder that the last library scan could not add. */
+export interface Unmatched { path: string; name: string; media_type: MediaType; reason: string }
 export interface Task { name: string; label: string; interval_minutes: number; last_run: string | null; next_run: string | null; running: boolean; last_result: string | null }
 export interface SystemStatus {
   version: string; torrent: TestResult; plex: TestResult | null; tmdb: TestResult;
