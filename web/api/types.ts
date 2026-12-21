@@ -25,6 +25,31 @@ export interface Settings {
   hunter_max_searches_per_hour: number;
   auto_approve_admin_requests: boolean;
   min_seeders: number;
+  // Naming: Radarr/Sonarr-style formats, applied to new folders and imported files.
+  rename_movies: boolean;            // false = keep the release's file name
+  rename_episodes: boolean;
+  replace_illegal_characters: boolean; // / → +, ? → !; false = remove them
+  colon_replacement: ColonReplacement;
+  movie_folder_format: string;       // e.g. "{Movie Title} ({Release Year})"
+  movie_file_format: string;         // e.g. "{Movie Title} ({Release Year}) {Quality Full}"
+  series_folder_format: string;
+  season_folder_format: string;      // e.g. "Season {season:00}"; season 0 is always "Specials"
+  episode_file_format: string;
+  multi_episode_style: MultiEpisodeStyle;
+}
+
+export type ColonReplacement = "delete" | "dash" | "space_dash" | "space_dash_space" | "smart";
+export type MultiEpisodeStyle = "extend" | "duplicate" | "repeat" | "scene" | "range" | "prefixed_range";
+
+/** POST /api/settings/naming/examples: the formats applied to sample titles. */
+export interface NamingExamples {
+  movie_folder: string;
+  movie_file: string;
+  series_folder: string;
+  season_folder: string;
+  single_episode: string;
+  multi_episode: string;
+  errors: string[];
 }
 
 export interface TestResult { ok: boolean; message: string }

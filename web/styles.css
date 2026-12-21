@@ -2920,3 +2920,60 @@ a.dd-provider:hover {
   opacity: 0.6;
   cursor: default;
 }
+
+/* ---------- Naming formats ---------- */
+.toggle-list {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 16px;
+}
+input.mono {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+}
+.naming-fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.naming-example,
+.naming-error {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.naming-example {
+  color: var(--text);
+  opacity: 0.8;
+}
+.naming-error {
+  color: var(--bad);
+}
+.naming-tokens {
+  margin-top: 16px;
+}
+.naming-tokens summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.naming-tokens dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+.naming-tokens dt {
+  color: var(--muted);
+}
+.naming-tokens dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.naming-tokens code {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
