@@ -185,6 +185,39 @@ export const Icons = {
       <path d="M3 12h4l2.5-6 5 12 2.5-6h4" />
     </Svg>
   ),
+  tag: (
+    <Svg>
+      <path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z" />
+      <circle cx="8.5" cy="8.5" r="1.4" />
+    </Svg>
+  ),
+  ticket: (
+    <Svg>
+      <path d="M3 6.5h18v3.5a2 2 0 0 0 0 4v3.5H3V14a2 2 0 0 0 0-4z" />
+      <path d="M14.5 7v10" strokeDasharray="1.5 2.5" />
+    </Svg>
+  ),
+  cloud: (
+    <Svg>
+      <path d="M7 18.5h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z" />
+    </Svg>
+  ),
+  disc: (
+    <Svg>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.5" />
+    </Svg>
+  ),
+  star: (
+    <Svg>
+      <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" />
+    </Svg>
+  ),
+  chevronLeft: (
+    <Svg>
+      <path d="M15 6l-6 6 6 6" />
+    </Svg>
+  ),
 };
 
 /** The Argus mark: an eye from a peacock's tail feather, where Hera set Argus's hundred eyes. */

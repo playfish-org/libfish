@@ -13,6 +13,7 @@ export interface Settings {
   plex_url: string;                  // "" = disabled
   plex_token: string;
   flaresolverr_url: string;           // FlareSolverr for sites behind Cloudflare/DDoS-Guard; "" = off
+  region: string;                    // ISO 3166-1 country for age ratings, release dates and streaming, e.g. "US"
   import_mode: "hardlink" | "copy" | "move";
   rss_interval_minutes: number;      // 0 = disabled
   hunter_enabled: boolean;
@@ -143,7 +144,33 @@ export interface DiscoverItem {
 export interface DiscoverDetail extends DiscoverItem {
   genres: string[]; runtime: number | null;
   seasons: { season: number; name: string; episode_count: number; air_date: string | null }[];  // tv only
+  // --- extended details (TMDB); every field may be empty/null when TMDB doesn't know it ---
+  tagline: string | null;
+  status: string | null;            // TMDB's words: "Released", "In Production", "Returning Series", "Ended"…
+  certification: string | null;     // age rating for Settings.region, e.g. "PG-13", "TV-MA"
+  vote_count: number;               // TMDB votes behind vote_average
+  imdb_id: string | null;
+  original_language: string | null; // English name, e.g. "Japanese"
+  production_countries: { code: string; name: string }[];   // ISO 3166-1 code, e.g. "US"
+  studios: string[];                // production companies
+  networks: string[];               // tv only
+  budget: number | null;            // movie only, USD
+  revenue: number | null;           // movie only, USD
+  release_dates: { kind: ReleaseKind; date: string }[]; // movie, Settings.region, sorted
+  first_air_date: string | null; last_air_date: string | null;         // tv only
+  number_of_seasons: number | null; number_of_episodes: number | null; // tv only
+  crew: { job: string; names: string[] }[];  // key jobs in display order
+  cast: Person[];                   // billing order, at most 30
+  keywords: string[];
+  recommendations: DiscoverItem[];  // at most 20, with library/request status like other DiscoverItems
+  similar: DiscoverItem[];          // at most 20
+  watch_providers: WatchProvider[]; // Settings.region
+  watch_link: string | null;        // TMDB's "where to watch" page for the region (JustWatch data)
+  tmdb_url: string;                 // https://www.themoviedb.org/movie/603
 }
+export type ReleaseKind = "premiere" | "limited" | "theatrical" | "digital" | "physical" | "tv";
+export interface WatchProvider { name: string; logo_url: string | null; kind: "stream" | "free" | "ads" | "rent" | "buy" }
+export interface Person { name: string; character: string | null; profile_url: string | null }
 
 export type RequestStatus = "pending" | "approved" | "declined" | "available";
 export interface Request {
