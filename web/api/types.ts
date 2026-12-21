@@ -60,6 +60,7 @@ export interface Duplicate {
   better: boolean;                   // higher quality than the copy the library keeps
   kept: { id: number; title: string; path: string; file_path: string | null; size: number | null; quality: string | null };
 }
+export interface KeepOutcome { title: string; file: string; quality: string }
 export interface DuplicatesOutcome { deleted: number; freed: number; failed: { path: string; error: string }[] }
 export interface RenameOutcome { renamed: number; failed: { title: string; error: string }[] }
 
