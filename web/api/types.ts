@@ -48,6 +48,19 @@ export interface RenamePlan {
   files: { from: string; to: string }[]; // absolute paths; files that only move with their folder aren't listed
   problems: string[];                // why something won't be renamed (name taken, folder shared)
 }
+/** GET /api/library/duplicates: another copy of something in the library, found by the last scan. */
+export interface Duplicate {
+  path: string;
+  name: string;
+  media_type: MediaType;
+  is_dir: boolean;
+  size: number;                      // bytes (whole folder for a folder)
+  videos: number;
+  quality: string | null;            // read from the largest video's name
+  better: boolean;                   // higher quality than the copy the library keeps
+  kept: { id: number; title: string; path: string; file_path: string | null; size: number | null; quality: string | null };
+}
+export interface DuplicatesOutcome { deleted: number; freed: number; failed: { path: string; error: string }[] }
 export interface RenameOutcome { renamed: number; failed: { title: string; error: string }[] }
 
 export type ColonReplacement = "delete" | "dash" | "space_dash" | "space_dash_space" | "smart";
