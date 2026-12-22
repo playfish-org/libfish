@@ -25,6 +25,10 @@ export interface Settings {
   hunter_max_searches_per_hour: number;
   auto_approve_admin_requests: boolean;
   min_seeders: number;
+  // Seeding limits for imported downloads; when one is reached the torrent is removed and its files deleted. null = no limit.
+  seed_ratio_limit: number | null;
+  seed_time_limit_hours: number | null;
+  seed_upload_limit_gb: number | null;
   // Naming: Radarr/Sonarr-style formats, applied to new folders and imported files.
   rename_movies: boolean;            // false = keep the release's file name
   rename_episodes: boolean;
@@ -35,6 +39,7 @@ export interface Settings {
   series_folder_format: string;
   season_folder_format: string;      // e.g. "Season {season:00}"; season 0 is always "Specials"
   episode_file_format: string;
+  anime_episode_file_format: string; // series in an anime library; may use {absolute:000}
   multi_episode_style: MultiEpisodeStyle;
 }
 
@@ -75,12 +80,38 @@ export interface NamingExamples {
   season_folder: string;
   single_episode: string;
   multi_episode: string;
+  anime_episode: string;
   errors: string[];
 }
 
 export interface TestResult { ok: boolean; message: string }
 
-export interface RootFolder { id: number; path: string; media_type: MediaType; free_space: number | null }
+export interface RootFolder { id: number; path: string; media_type: MediaType; library_id: number | null; free_space: number | null }
+
+/** A library: named root folders of one kind; titles are routed to it by its rules. */
+export interface Library {
+  id: number; name: string; slug: string; kind: MediaType; icon: string;
+  position: number;                  // sidebar order, and the order rules are tried in
+  is_default: boolean;               // takes titles no other library's rules match (one per kind)
+  anime: boolean;                    // tv: absolute episode numbers for search, import and naming
+  quality_profile_id: number | null; // default for titles added to it
+  rules: LibraryRule[];              // any rule matches; within a rule every non-empty list must match
+  built_in: boolean;
+  root_folders: RootFolder[];
+}
+export interface LibraryRule { genres: string[]; languages: string[]; keywords: string[]; certifications: string[] }
+export interface NewLibrary { name: string; kind: MediaType; icon?: string; anime?: boolean; quality_profile_id?: number | null; rules?: LibraryRule[]; position?: number }
+export type LibraryUpdate = Partial<Omit<NewLibrary, "kind">> & { is_default?: boolean };
+export interface LibraryMeta { kinds: MediaType[]; icons: string[]; genres: Record<MediaType, string[]> }
+/** Moving a title to another library (its folder moves to that library's root folder). */
+export interface LibraryMove {
+  media_type: MediaType; id: number; title: string;
+  from_library: string | null; library_id: number; to_library: string;
+  path: string; new_path: string;
+  file: string | null;               // a loose movie file that gets a folder of its own
+}
+export interface MoveOutcome { moved: number; failed: { title: string; error: string }[] }
+export interface SortPreview { moves: LibraryMove[]; pending: number }
 
 export interface Quality { id: string; name: string; resolution: number; source: string; rank: number }
 // id examples: "webdl-1080p", "bluray-2160p", "remux-1080p", "hdtv-720p", "unknown"
@@ -222,6 +253,7 @@ export interface DiscoverDetail extends DiscoverItem {
   watch_providers: WatchProvider[]; // Settings.region
   watch_link: string | null;        // TMDB's "where to watch" page for the region (JustWatch data)
   tmdb_url: string;                 // https://www.themoviedb.org/movie/603
+  library: { id: number; name: string; current: boolean } | null; // the library it's in (current) or would go to
 }
 export type ReleaseKind = "premiere" | "limited" | "theatrical" | "digital" | "physical" | "tv";
 export interface WatchProvider { name: string; logo_url: string | null; kind: "stream" | "free" | "ads" | "rent" | "buy" }
@@ -233,6 +265,7 @@ export interface Request {
   media_type: MediaType; tmdb_id: number; title: string; year: number | null; poster_url: string | null;
   seasons: number[] | null;    // tv: requested seasons; null = all
   status: RequestStatus; created_at: string; updated_at: string;
+  library_id: number | null;   // where it goes when approved; null = routed by library rules
 }
 
 export type DownloadStatus = "queued" | "downloading" | "importing" | "imported" | "failed" | "removed";
@@ -257,7 +290,7 @@ export interface TorrentInfo {             // straight from the torrent daemon
   files: { path: string; size: number; downloaded: number }[];
 }
 
-export type HistoryEvent = "grabbed" | "imported" | "download_failed" | "deleted" | "requested" | "approved" | "declined" | "found" | "missing" | "renamed";
+export type HistoryEvent = "grabbed" | "imported" | "download_failed" | "deleted" | "requested" | "approved" | "declined" | "found" | "missing" | "renamed" | "moved" | "seeded";
 export interface HistoryItem {
   id: number; event: HistoryEvent; media_type: MediaType | null;
   movie_id: number | null; series_id: number | null; episode_id: number | null;
@@ -289,7 +322,7 @@ export interface NewUser { username: string; password: string; role: Role }
 export interface UserUpdate { password?: string; role?: Role }
 
 export type TestTarget = "torrent" | "plex" | "tmdb" | "flaresolverr";
-export type NewRootFolder = { path: string; media_type: MediaType };
+export type NewRootFolder = { path: string; library_id: number };
 export type ProfileInput = Omit<QualityProfile, "id">;
 export type IndexerInput = Omit<Indexer, "id" | "last_error" | "disabled_until" | "added_at" | "last_ok_at">;
 
