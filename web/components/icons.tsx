@@ -238,15 +238,22 @@ export const Icons = {
   ),
 };
 
-/** The Argus mark: an eye from a peacock's tail feather, where Hera set Argus's hundred eyes. */
-export function ArgusMark({ size = 30 }: { size?: number }) {
+/** The Blofish mark: a pufferfish. */
+export function BlofishMark({ size = 30 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden className="argus-mark">
-      <ellipse cx="16" cy="16.5" rx="11" ry="13.5" fill="var(--mark-outer)" />
-      <ellipse cx="16" cy="17.6" rx="8" ry="10" fill="var(--mark-ring)" />
-      <ellipse cx="16" cy="18.6" rx="5.3" ry="6.4" fill="var(--mark-iris)" />
-      <ellipse cx="16" cy="19.4" rx="2.8" ry="3.4" fill="var(--mark-pupil)" />
-      <circle cx="14.5" cy="17.3" r="1.1" fill="#fff" opacity="0.85" />
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden className="blofish-mark">
+      <path d="M22.6 16.5 30.2 11.4c.5-.3 1 .1.9.6l-1.2 4.5 1.2 4.5c.1.5-.4.9-.9.6z" fill="var(--mark-fin)" />
+      <path d="M5.5 19.9 3.5 22.8 7.1 22.6z M8.4 23.9 8.2 27.5 11.1 25.5z M13.0 26.0 14.5 29.2 16.0 26.0z M17.9 25.5 20.9 27.5 20.6 23.9z M21.9 22.6 25.5 22.8 23.5 19.9z M23.5 13.1 25.5 10.2 21.9 10.4z M20.6 9.1 20.9 5.5 17.9 7.5z M16.0 7.0 14.5 3.8 13.0 7.0z M11.1 7.5 8.2 5.5 8.4 9.1z M7.1 10.4 3.5 10.2 5.5 13.1z" fill="var(--mark-spike)" />
+      <circle cx="14.5" cy="16.5" r="9.6" fill="var(--mark-body)" />
+      <ellipse cx="14" cy="20.6" rx="7.2" ry="4.3" fill="var(--mark-belly)" />
+      <circle cx="17.4" cy="11.6" r="1.1" fill="var(--mark-spot)" />
+      <circle cx="20.4" cy="14.4" r=".85" fill="var(--mark-spot)" />
+      <circle cx="15.2" cy="13.9" r=".7" fill="var(--mark-spot)" />
+      <path d="M16.6 18.2c1.6-1.4 3.7-1.5 4.6-.6-.9 1.6-3 2.3-4.6.6z" fill="var(--mark-fin)" />
+      <circle cx="10.2" cy="13.7" r="2.7" fill="#fff" />
+      <circle cx="9.7" cy="13.9" r="1.45" fill="var(--mark-pupil)" />
+      <circle cx="9.2" cy="13.3" r=".45" fill="#fff" />
+      <ellipse cx="5.4" cy="17.8" rx=".8" ry=".95" fill="var(--mark-pupil)" />
     </svg>
   );
 }

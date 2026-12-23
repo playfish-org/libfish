@@ -1,23 +1,34 @@
 // Types mirrored verbatim from docs/API.md (v1 contract). Keep in sync with that file.
 
 export type Role = "admin" | "user";
-export interface User { id: number; username: string; role: Role; created_at: string }
+export interface User {
+  id: number; username: string; role: Role; created_at: string;
+  plex_username?: string | null;     // the Plex account they sign in with (users list only)
+}
+
+/** A user as Settings → Users lists them. */
+export interface UserItem extends User {
+  auto_approve: boolean;             // their requests are approved as soon as they're made
+  requests: number; pending_requests: number;
+}
 
 export type MediaType = "movie" | "tv";
 
 export interface Settings {
   tmdb_api_key: string;              // TMDB v3 API key (or v4 read token); empty = use the built-in key
   readonly tmdb_built_in_key?: boolean; // read-only: this build has a TMDB key compiled in
-  torrent_url: string;               // e.g. "http://argus-torrent:9091"
+  torrent_url: string;               // e.g. "http://blofish-torrent:9091"
   torrent_api_key: string;
   plex_url: string;                  // "" = disabled
   plex_token: string;
+  plex_sign_in: boolean;             // anyone who owns or shares the Plex server can sign in with Plex
+  readonly plex_client_id?: string;  // how Blofish names itself to plex.tv
   flaresolverr_url: string;           // FlareSolverr for sites behind Cloudflare/DDoS-Guard; "" = off
   region: string;                    // ISO 3166-1 country for age ratings, release dates and streaming, e.g. "US"
   import_mode: "hardlink" | "copy" | "move";
   rss_interval_minutes: number;      // 0 = disabled
   hunter_enabled: boolean;
-  library_scan_interval_minutes: number; // 0 = never; scans the root folders for files added/removed outside Argus
+  library_scan_interval_minutes: number; // 0 = never; scans the root folders for files added/removed outside Blofish
   library_scan_add_new: boolean;          // add unknown folders to the library (matched on TMDB by name)
   hunter_interval_minutes: number;
   hunter_missing_per_run: number;
@@ -25,6 +36,8 @@ export interface Settings {
   hunter_max_searches_per_hour: number;
   auto_approve_admin_requests: boolean;
   min_seeders: number;
+  /** Where the torrent client saves downloads (a folder per category inside); "" = its default. */
+  download_folder: string;
   // Seeding limits for imported downloads; when one is reached the torrent is removed and its files deleted. null = no limit.
   seed_ratio_limit: number | null;
   seed_time_limit_hours: number | null;
@@ -63,7 +76,7 @@ export interface Duplicate {
   videos: number;
   quality: string | null;            // read from the largest video's name
   better: boolean;                   // higher quality than the copy the library keeps
-  kept: { id: number; title: string; path: string; file_path: string | null; size: number | null; quality: string | null };
+  kept: { id: number; title: string; path: string; file_path: string | null; size: number | null; quality: string | null; file_name: string | null };
 }
 export interface KeepOutcome { title: string; file: string; quality: string }
 export interface DuplicatesOutcome { deleted: number; freed: number; failed: { path: string; error: string }[] }
@@ -85,6 +98,63 @@ export interface NamingExamples {
 }
 
 export interface TestResult { ok: boolean; message: string }
+
+export type ShareKind = "nfs" | "smb";
+
+export interface MountStatus {
+  name: string;
+  mounted: boolean;
+  source: string;
+  error: string | null;
+  total_bytes: number | null;
+  free_bytes: number | null;
+}
+
+export interface Share {
+  name: string;
+  kind: ShareKind;
+  server: string;
+  /** NFS export (/mnt/user/media) or SMB share[/folder] (media). */
+  path: string;
+  options: string;
+  username: string;
+  domain: string;
+  has_password: boolean;
+  /** Where it's mounted in Blofish and the torrent client, e.g. /shares/media. */
+  mount_path: string;
+  /** null when blofish-mount couldn't be asked. */
+  status: MountStatus | null;
+  /** Root folders and the download folder on this share. */
+  used_by: string[];
+}
+
+export interface Storage {
+  /** blofish-mount is part of this install. */
+  available: boolean;
+  error: string | null;
+  shares_dir: string;
+  shares: Share[];
+}
+
+export interface ShareInput {
+  name: string;
+  kind: ShareKind;
+  server: string;
+  path: string;
+  options: string;
+  username: string;
+  /** Empty when editing keeps the saved password. */
+  password: string;
+  domain: string;
+}
+
+export interface ShareTest {
+  ok: boolean;
+  message: string;
+  entries: string[];
+  total_bytes: number | null;
+  free_bytes: number | null;
+}
 
 export interface RootFolder { id: number; path: string; media_type: MediaType; library_id: number | null; free_space: number | null }
 
@@ -144,14 +214,14 @@ export interface Indexer {
   last_ok_at: string | null;           // last successful search or test (null = never)
 }
 
-/** A site Argus can search itself, from the definition catalog (Prowlarr's Cardigann definitions). */
+/** A site Blofish can search itself, from the definition catalog (Prowlarr's Cardigann definitions). */
 export interface CatalogEntry {
   id: string; name: string; description: string;
   language: string;           // e.g. "en-US"
   type: "public" | "semi-private" | "private";
   links: string[];            // site addresses; the first is the default
   settings: DefinitionSetting[];
-  supported: boolean;         // false = Argus can't use it yet (sites that need a login come later)
+  supported: boolean;         // false = Blofish can't use it yet (sites that need a login come later)
 }
 
 export interface DefinitionSetting {
@@ -223,7 +293,7 @@ export interface DiscoverItem {
   vote_average: number | null;
   library_id: number | null;                 // Movie.id / Series.id if in library
   available: boolean;                        // in library with file(s)
-  monitored: boolean;                        // in library and monitored: Argus is already looking for it
+  monitored: boolean;                        // in library and monitored: Blofish is already looking for it
   request: Request | null;                   // latest request for this item, if any
 }
 export interface DiscoverDetail extends DiscoverItem {
@@ -280,6 +350,35 @@ export interface QueueItem {
   error: string | null; added_at: string;
 }
 
+export interface SearchItem {
+  id: number;
+  title: string;                     // "The Matrix (1999)", "Severance"
+  scope: string | null;              // series: "Season 2", "S02E03", "4 missing episodes"
+  media_type: MediaType; movie_id: number | null; series_id: number | null;
+  source: "manual" | "auto" | "hunter";
+  started_at: string; finished_at: string | null;
+  outcome: string | null;            // "grabbed …", "no acceptable release among 12 results", an error
+  result: "good" | "none" | "error" | null;
+}
+
+export interface SeedItem {
+  info_hash: string; name: string;
+  media_title: string | null; movie_id: number | null; series_id: number | null;
+  size: number; uploaded: number; ratio: number; upload_rate: number; peers: number;
+  seeding_since: number;             // unix seconds
+  goal_progress: number | null;      // 0..1 towards the nearest seeding limit (torrents Blofish removes when done)
+  goal: string | null;               // "ratio 0.84 of 2", "3 days of 7 days"
+}
+
+export interface Activity {
+  searches: SearchItem[];            // running now
+  recent_searches: SearchItem[];     // the last few that finished, newest first
+  downloads: QueueItem[];
+  seeding: SeedItem[];
+  tasks: Task[];                     // running tasks only
+  torrent_error: string | null;
+}
+
 export interface TorrentInfo {             // straight from the torrent daemon
   info_hash: string; name: string;
   state: "metadata" | "checking" | "downloading" | "seeding" | "paused" | "completed" | "error";
@@ -316,10 +415,12 @@ export interface Page<T> { items: T[]; total: number; page: number; page_size: n
 
 // ---- Request / response shapes from the endpoint tables ----
 
-export interface AuthStatus { setup_required: boolean; user: User | null }
+export interface AuthStatus { setup_required: boolean; user: User | null; plex_sign_in?: boolean }
+export interface PlexSignIn { id: string; auth_url: string }
+export type PlexSignInResult = { status: "pending" } | { status: "ok"; user: User };
 export interface Credentials { username: string; password: string }
-export interface NewUser { username: string; password: string; role: Role }
-export interface UserUpdate { password?: string; role?: Role }
+export interface NewUser { username: string; password: string; role: Role; auto_approve?: boolean }
+export interface UserUpdate { password?: string; role?: Role; auto_approve?: boolean }
 
 export type TestTarget = "torrent" | "plex" | "tmdb" | "flaresolverr";
 export type NewRootFolder = { path: string; library_id: number };
