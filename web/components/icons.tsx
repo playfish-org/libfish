@@ -231,6 +231,13 @@ export const Icons = {
       <path d="M9 9.5h.01M15 9.5h.01" />
     </Svg>
   ),
+  music: (
+    <Svg>
+      <path d="M9 18V5l12-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="18" cy="16" r="3" />
+    </Svg>
+  ),
   chevronLeft: (
     <Svg>
       <path d="M15 6l-6 6 6 6" />

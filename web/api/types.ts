@@ -13,6 +13,8 @@ export interface UserItem extends User {
 }
 
 export type MediaType = "movie" | "tv";
+/** What a library holds: TMDB titles (MediaType) or music. */
+export type LibraryKind = MediaType | "music";
 
 export interface Settings {
   tmdb_api_key: string;              // TMDB v3 API key (or v4 read token); empty = use the built-in key
@@ -54,11 +56,16 @@ export interface Settings {
   episode_file_format: string;
   anime_episode_file_format: string; // series in an anime library; may use {absolute:000}
   multi_episode_style: MultiEpisodeStyle;
+  rename_tracks: boolean;            // false = keep the release's file names
+  artist_folder_format: string;      // e.g. "{Artist Name}"
+  album_folder_format: string;       // e.g. "{Album Title} ({Release Year})"
+  track_file_format: string;         // e.g. "{track:00} - {Track Title}"
+  multi_disc_track_file_format: string; // albums of more than one disc, e.g. "{medium}-{track:00} - {Track Title}"
 }
 
 /** GET …/rename: what renaming one movie or series to the naming formats would do. */
 export interface RenamePlan {
-  media_type: MediaType;
+  media_type: LibraryKind;
   id: number;
   title: string;
   path: string;                      // folder now
@@ -94,6 +101,10 @@ export interface NamingExamples {
   single_episode: string;
   multi_episode: string;
   anime_episode: string;
+  artist_folder: string;
+  album_folder: string;
+  track_file: string;
+  multi_disc_track_file: string;
   errors: string[];
 }
 
@@ -156,11 +167,11 @@ export interface ShareTest {
   free_bytes: number | null;
 }
 
-export interface RootFolder { id: number; path: string; media_type: MediaType; library_id: number | null; free_space: number | null }
+export interface RootFolder { id: number; path: string; media_type: LibraryKind; library_id: number | null; free_space: number | null }
 
 /** A library: named root folders of one kind; titles are routed to it by its rules. */
 export interface Library {
-  id: number; name: string; slug: string; kind: MediaType; icon: string;
+  id: number; name: string; slug: string; kind: LibraryKind; icon: string;
   position: number;                  // sidebar order, and the order rules are tried in
   is_default: boolean;               // takes titles no other library's rules match (one per kind)
   anime: boolean;                    // tv: absolute episode numbers for search, import and naming
@@ -170,9 +181,9 @@ export interface Library {
   root_folders: RootFolder[];
 }
 export interface LibraryRule { genres: string[]; languages: string[]; keywords: string[]; certifications: string[] }
-export interface NewLibrary { name: string; kind: MediaType; icon?: string; anime?: boolean; quality_profile_id?: number | null; rules?: LibraryRule[]; position?: number }
+export interface NewLibrary { name: string; kind: LibraryKind; icon?: string; anime?: boolean; quality_profile_id?: number | null; rules?: LibraryRule[]; position?: number }
 export type LibraryUpdate = Partial<Omit<NewLibrary, "kind">> & { is_default?: boolean };
-export interface LibraryMeta { kinds: MediaType[]; icons: string[]; genres: Record<MediaType, string[]> }
+export interface LibraryMeta { kinds: LibraryKind[]; icons: string[]; genres: Record<LibraryKind, string[]> }
 /** Moving a title to another library (its folder moves to that library's root folder). */
 export interface LibraryMove {
   media_type: MediaType; id: number; title: string;
@@ -183,14 +194,15 @@ export interface LibraryMove {
 export interface MoveOutcome { moved: number; failed: { title: string; error: string }[] }
 export interface SortPreview { moves: LibraryMove[]; pending: number }
 
-export interface Quality { id: string; name: string; resolution: number; source: string; rank: number }
-// id examples: "webdl-1080p", "bluray-2160p", "remux-1080p", "hdtv-720p", "unknown"
+export interface Quality { id: string; name: string; resolution: number; source: string; rank: number; kind: "video" | "audio" }
+// id examples: "webdl-1080p", "bluray-2160p", "remux-1080p", "hdtv-720p", "unknown"; music: "flac", "mp3-320", "audio-unknown"
 
 export interface QualityProfile {
   id: number; name: string;
   qualities: string[];        // allowed Quality ids
   cutoff: string;             // Quality id; upgrades stop once reached
   upgrade_allowed: boolean;
+  readonly kind: "video" | "audio"; // from its qualities: a profile holds one kind
 }
 
 export type IndexerKind = "torznab" | "definition";
@@ -332,17 +344,20 @@ export interface Person { name: string; character: string | null; profile_url: s
 export type RequestStatus = "pending" | "approved" | "declined" | "available";
 export interface Request {
   id: number; user: { id: number; username: string };
-  media_type: MediaType; tmdb_id: number; title: string; year: number | null; poster_url: string | null;
+  media_type: LibraryKind; tmdb_id: number; title: string; year: number | null; poster_url: string | null;
   seasons: number[] | null;    // tv: requested seasons; null = all
   status: RequestStatus; created_at: string; updated_at: string;
   library_id: number | null;   // where it goes when approved; null = routed by library rules
+  mbid: string | null;          // music: the artist (MusicBrainz); tmdb_id is 0
+  albums: { mbid: string; title: string }[] | null; // music: the albums asked for; null = its studio albums
 }
 
 export type DownloadStatus = "queued" | "downloading" | "importing" | "imported" | "failed" | "removed";
 export interface QueueItem {
   id: number; info_hash: string; title: string;
-  media_type: MediaType; movie_id: number | null; series_id: number | null; episode_ids: number[];
-  media_title: string;               // "The Matrix (1999)" or "Severance S02E03"
+  media_type: LibraryKind; movie_id: number | null; series_id: number | null; episode_ids: number[];
+  artist_id: number | null; album_ids: number[];
+  media_title: string;               // "The Matrix (1999)", "Severance S02E03" or "Radiohead - OK Computer (1997)"
   quality: Quality; size: number; indexer: string | null;
   status: DownloadStatus;
   progress: number;                  // 0..1, live from torrent daemon
@@ -353,8 +368,8 @@ export interface QueueItem {
 export interface SearchItem {
   id: number;
   title: string;                     // "The Matrix (1999)", "Severance"
-  scope: string | null;              // series: "Season 2", "S02E03", "4 missing episodes"
-  media_type: MediaType; movie_id: number | null; series_id: number | null;
+  scope: string | null;              // series: "Season 2", "S02E03", "4 missing episodes"; music: the album
+  media_type: LibraryKind; movie_id: number | null; series_id: number | null; artist_id: number | null;
   source: "manual" | "auto" | "hunter";
   started_at: string; finished_at: string | null;
   outcome: string | null;            // "grabbed …", "no acceptable release among 12 results", an error
@@ -391,19 +406,21 @@ export interface TorrentInfo {             // straight from the torrent daemon
 
 export type HistoryEvent = "grabbed" | "imported" | "download_failed" | "deleted" | "requested" | "approved" | "declined" | "found" | "missing" | "renamed" | "moved" | "seeded";
 export interface HistoryItem {
-  id: number; event: HistoryEvent; media_type: MediaType | null;
+  id: number; event: HistoryEvent; media_type: LibraryKind | null;
   movie_id: number | null; series_id: number | null; episode_id: number | null;
+  artist_id: number | null; album_id: number | null;
   title: string; message: string; created_at: string;
 }
 
 export interface WantedItem {                     // used by /wanted/*
-  media_type: MediaType; movie_id: number | null; episode_id: number | null; series_id: number | null;
+  media_type: LibraryKind; movie_id: number | null; episode_id: number | null; series_id: number | null;
+  artist_id: number | null; album_id: number | null;
   title: string;                           // display title
   air_date: string | null; current_quality: Quality | null; cutoff: string;
 }
 
 /** A folder or file in a root folder that the last library scan could not add. */
-export interface Unmatched { path: string; name: string; media_type: MediaType; reason: string }
+export interface Unmatched { path: string; name: string; media_type: LibraryKind; reason: string }
 export interface Task { name: string; label: string; interval_minutes: number; last_run: string | null; next_run: string | null; running: boolean; last_result: string | null }
 export interface SystemStatus {
   version: string; torrent: TestResult; plex: TestResult | null; tmdb: TestResult;
@@ -424,12 +441,14 @@ export interface UserUpdate { password?: string; role?: Role; auto_approve?: boo
 
 export type TestTarget = "torrent" | "plex" | "tmdb" | "flaresolverr";
 export type NewRootFolder = { path: string; library_id: number };
-export type ProfileInput = Omit<QualityProfile, "id">;
+export type ProfileInput = Omit<QualityProfile, "id" | "kind">;
 export type IndexerInput = Omit<Indexer, "id" | "last_error" | "disabled_until" | "added_at" | "last_ok_at">;
 
-export interface GrabRequest { release: Release; movie_id?: number; series_id?: number; episode_ids?: number[] }
+export interface GrabRequest { release: Release; movie_id?: number; series_id?: number; episode_ids?: number[]; album_id?: number }
 
-export interface NewRequest { media_type: MediaType; tmdb_id: number; seasons?: number[] }
+export type NewRequest =
+  | { media_type: MediaType; tmdb_id: number; seasons?: number[] }
+  | { media_type: "music"; mbid: string; albums?: string[] };  // albums: release-group ids; none = studio albums
 export interface ApproveRequest { quality_profile_id?: number; root_folder_id?: number }
 
 export interface NewMovie { tmdb_id: number; quality_profile_id: number; root_folder_id: number; monitored: boolean; search_now: boolean }
@@ -444,6 +463,85 @@ export interface SeriesSearchResult { grabbed: Release[]; message: string }
 
 export interface BlocklistItem { id: number; title: string; indexer: string; created_at: string }
 export interface AddTorrent { magnet?: string; url?: string; category?: string }
+
+// ---- Music ----
+
+/** GET /api/music/lookup: an artist on MusicBrainz. */
+export interface ArtistLookup {
+  mbid: string; name: string; disambiguation: string;
+  artist_type: string | null; country: string | null; begin: string | null; end: string | null;
+  score: number;
+  artist_id: number | null;          // in the library already
+}
+export interface Artist {
+  id: number; mbid: string; name: string; sort_name: string; disambiguation: string;
+  artist_type: string | null; country: string | null;
+  overview: string;                  // from Wikipedia
+  image_url: string | null; backdrop_url: string | null;
+  genres: string[];
+  monitored: boolean;
+  monitor_new: "all" | "none";       // all: new studio albums are monitored as they appear
+  quality_profile_id: number; root_folder_id: number; path: string;
+  album_count: number;               // monitored albums that are out (or have files)
+  album_file_count: number;          // …of which complete
+  track_file_count: number; size_on_disk: number;
+  added_at: string;
+}
+export type AlbumStatus = "downloaded" | "partial" | "downloading" | "missing" | "unreleased";
+export interface Album {
+  id: number; artist_id: number; mbid: string; title: string; disambiguation: string;
+  album_type: string;                // "Album", "EP", "Single"
+  secondary_types: string[];         // "Live", "Compilation", "Remix", "Soundtrack", …
+  release_date: string | null; year: number | null;
+  cover_url: string | null;
+  monitored: boolean;
+  status: AlbumStatus;
+  track_count: number;               // 0 until the track list has been fetched
+  track_file_count: number; size_on_disk: number;
+  quality: Quality | null;           // the worst quality among its files
+}
+export interface ArtistDetail extends Artist { albums: Album[] }
+export interface Track { id: number; disc: number; number: number; title: string; duration_ms: number | null; file: MediaFile | null }
+export interface AlbumDetail extends Album { artist_name: string; tracks: Track[] }
+export type AlbumMonitor = "all" | "latest" | "future" | "none";
+export interface NewArtist { mbid: string; quality_profile_id: number; root_folder_id: number; monitored: boolean; monitor: AlbumMonitor; search_now: boolean }
+export interface ArtistUpdate { monitored?: boolean; quality_profile_id?: number; monitor_new?: "all" | "none" }
+export interface AlbumSearchResult { grabbed: Release | null; message: string }
+export interface ArtistSearchResult { grabbed: number; message: string }
+
+/** GET /api/music/discover/{mbid}: an artist for users, with each album's state. */
+export interface MusicArtistInfo {
+  mbid: string; name: string; disambiguation: string; artist_type: string | null; country: string | null;
+  overview: string; image_url: string | null; backdrop_url: string | null; genres: string[];
+  albums: MusicAlbumInfo[];           // newest first
+  artist_id: number | null;           // in the library
+}
+export interface MusicAlbumInfo {
+  mbid: string; title: string; album_type: string; secondary_types: string[]; year: number | null; cover_url: string;
+  status: "available" | "partial" | "wanted" | "requested" | null;
+}
+
+/** GET /api/music/trending: popular or new albums (ListenBrainz). */
+export interface TrendingAlbum {
+  release_group_mbid: string; title: string; artist_name: string; artist_mbid: string;
+  cover_url: string | null; release_date: string | null;
+  album_type: string | null;          // new releases: "Album" or "EP"
+  tags: string[]; listen_count: number;
+  status: "available" | "partial" | "wanted" | "requested" | null;
+}
+export type TrendingList = "popular" | "new";
+export type TrendingRange = "week" | "month" | "year" | "all_time";
+
+/** GET /api/music/progress: the music catalog (files found on disk) and how far matching is. */
+export interface MusicProgress {
+  files: number; albums: number;      // album folders found on disk
+  matched_albums: number;
+  waiting_albums: number;             // still to be matched with MusicBrainz
+  unmatched_albums: number;           // listed under Settings → Media management
+  artists_to_link: number;            // not looked up on MusicBrainz yet (shown from their files meanwhile)
+  track_lists_to_fetch: number;       // albums still on their files' own track list
+  matching: boolean;                  // the music task is running now
+}
 
 export type TaskName = "rss" | "downloads" | "hunter" | "refresh_series" | "plex_sync";
 export type DiscoverTrendingType = MediaType | "all";

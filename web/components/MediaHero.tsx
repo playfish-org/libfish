@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { Icons } from "./icons";
 import { Poster } from "./ui";
 
-/** Backdrop + poster header shared by the movie and series detail pages. */
+/** Backdrop + poster header shared by the movie, series, artist and album pages. */
 export default function MediaHero({
   title,
   year,
@@ -13,6 +13,7 @@ export default function MediaHero({
   facts,
   actions,
   children,
+  square,
 }: {
   title: string;
   year: number | null;
@@ -22,6 +23,8 @@ export default function MediaHero({
   facts?: ReactNode;
   actions?: ReactNode;
   children?: ReactNode;
+  /** Square artwork (artists, album covers) instead of a 2:3 poster. */
+  square?: boolean;
 }) {
   const navigate = useNavigate();
   return (
@@ -33,7 +36,7 @@ export default function MediaHero({
         </button>
       </div>
       <div className="detail-body">
-        <Poster url={posterUrl} title={title} className="detail-poster" />
+        <Poster url={posterUrl} title={title} className={square ? "detail-poster poster-square" : "detail-poster"} />
         <div className="detail-main">
           {badges && <div className="detail-badges">{badges}</div>}
           <h1 className="detail-title">
