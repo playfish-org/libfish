@@ -1,3 +1,30 @@
+// Library types are generated from crates/blofish-model (cargo test -p blofish-model --features ts).
+import type { Album } from "./generated/Album";
+import type { AlbumDetail } from "./generated/AlbumDetail";
+import type { AlbumStatus } from "./generated/AlbumStatus";
+import type { Artist } from "./generated/Artist";
+import type { ArtistDetail } from "./generated/ArtistDetail";
+import type { Author } from "./generated/Author";
+import type { AuthorDetail } from "./generated/AuthorDetail";
+import type { Book } from "./generated/Book";
+import type { BookStatus } from "./generated/BookStatus";
+import type { Episode } from "./generated/Episode";
+import type { Library } from "./generated/Library";
+import type { LibraryKind } from "./generated/LibraryKind";
+import type { LibraryRule } from "./generated/LibraryRule";
+import type { ListFacts } from "./generated/ListFacts";
+import type { MediaFile } from "./generated/MediaFile";
+import type { Movie } from "./generated/Movie";
+import type { MovieStatus } from "./generated/MovieStatus";
+import type { Quality } from "./generated/Quality";
+import type { QualityKind } from "./generated/QualityKind";
+import type { RootFolder } from "./generated/RootFolder";
+import type { SeasonGroup } from "./generated/SeasonGroup";
+import type { Series } from "./generated/Series";
+import type { SeriesDetail } from "./generated/SeriesDetail";
+import type { Track } from "./generated/Track";
+export type { Album, AlbumDetail, AlbumStatus, Artist, ArtistDetail, Author, AuthorDetail, Book, BookStatus, Episode, Library, LibraryKind, LibraryRule, ListFacts, MediaFile, Movie, MovieStatus, Quality, QualityKind, RootFolder, SeasonGroup, Series, SeriesDetail, Track };
+
 // Types mirrored verbatim from docs/API.md (v1 contract). Keep in sync with that file.
 
 export type Role = "admin" | "user";
@@ -13,8 +40,6 @@ export interface UserItem extends User {
 }
 
 export type MediaType = "movie" | "tv";
-/** What a library holds: TMDB titles (MediaType) or music. */
-export type LibraryKind = MediaType | "music" | "audiobook" | "book";
 
 export interface Settings {
   tmdb_api_key: string;              // TMDB v3 API key (or v4 read token); empty = use the built-in key
@@ -177,20 +202,7 @@ export interface ShareTest {
   free_bytes: number | null;
 }
 
-export interface RootFolder { id: number; path: string; media_type: LibraryKind; library_id: number | null; free_space: number | null }
 
-/** A library: named root folders of one kind; titles are routed to it by its rules. */
-export interface Library {
-  id: number; name: string; slug: string; kind: LibraryKind; icon: string;
-  position: number;                  // sidebar order, and the order rules are tried in
-  is_default: boolean;               // takes titles no other library's rules match (one per kind)
-  anime: boolean;                    // tv: absolute episode numbers for search, import and naming
-  quality_profile_id: number | null; // default for titles added to it
-  rules: LibraryRule[];              // any rule matches; within a rule every non-empty list must match
-  built_in: boolean;
-  root_folders: RootFolder[];
-}
-export interface LibraryRule { genres: string[]; languages: string[]; keywords: string[]; certifications: string[] }
 export interface NewLibrary { name: string; kind: LibraryKind; icon?: string; anime?: boolean; quality_profile_id?: number | null; rules?: LibraryRule[]; position?: number }
 export type LibraryUpdate = Partial<Omit<NewLibrary, "kind">> & { is_default?: boolean };
 export interface LibraryMeta { kinds: LibraryKind[]; icons: string[]; genres: Record<LibraryKind, string[]> }
@@ -204,8 +216,6 @@ export interface LibraryMove {
 export interface MoveOutcome { moved: number; failed: { title: string; error: string }[] }
 export interface SortPreview { moves: LibraryMove[]; pending: number }
 
-export interface Quality { id: string; name: string; resolution: number; source: string; rank: number; kind: QualityKind }
-export type QualityKind = "video" | "audio" | "ebook" | "audiobook";
 // id examples: "webdl-1080p", "bluray-2160p", "remux-1080p", "hdtv-720p", "unknown"; music: "flac", "mp3-320", "audio-unknown"
 
 export interface QualityProfile {
@@ -275,36 +285,7 @@ export interface Release {
   rejections?: string[];
 }
 
-export type MovieStatus = "missing" | "downloading" | "downloaded";
-export interface Movie {
-  id: number; tmdb_id: number; imdb_id: string | null;
-  title: string; year: number | null; overview: string;
-  poster_url: string | null; backdrop_url: string | null;
-  monitored: boolean; quality_profile_id: number; root_folder_id: number;
-  path: string; status: MovieStatus;
-  file: MediaFile | null;
-  added_at: string;
-  genres: string[]; language: string | null; certification: string | null;   // from TMDB
-}
-export interface MediaFile { path: string; size: number; quality: Quality; imported_at: string }
 
-export interface Series {
-  id: number; tmdb_id: number; title: string; year: number | null; overview: string;
-  poster_url: string | null; backdrop_url: string | null;
-  status: "continuing" | "ended" | "unknown";
-  monitored: boolean; quality_profile_id: number; root_folder_id: number; path: string;
-  episode_count: number; episode_file_count: number;   // counts exclude specials (season 0)
-  added_at: string;
-  genres: string[]; language: string | null; certification: string | null;   // from TMDB
-  size_on_disk: number;              // in the list only
-}
-export interface Episode {
-  id: number; series_id: number; season: number; episode: number;
-  title: string; air_date: string | null; overview: string;
-  monitored: boolean; status: "missing" | "downloading" | "downloaded" | "unaired";
-  file: MediaFile | null;
-}
-export interface SeriesDetail extends Series { seasons: { season: number; monitored: boolean; episodes: Episode[] }[] }
 
 /** One page of TMDB-backed Discover results (20 per page, at most 500 pages). */
 export interface DiscoverPage {
@@ -488,36 +469,6 @@ export interface ArtistLookup {
   score: number;
   artist_id: number | null;          // in the library already
 }
-export interface Artist {
-  id: number; mbid: string; name: string; sort_name: string; disambiguation: string;
-  artist_type: string | null; country: string | null;
-  overview: string;                  // from Wikipedia
-  image_url: string | null; backdrop_url: string | null;
-  genres: string[];
-  monitored: boolean;
-  monitor_new: "all" | "none";       // all: new studio albums are monitored as they appear
-  quality_profile_id: number; root_folder_id: number; path: string;
-  album_count: number;               // monitored albums that are out (or have files)
-  album_file_count: number;          // …of which complete
-  track_file_count: number; size_on_disk: number;
-  added_at: string;
-}
-export type AlbumStatus = "downloaded" | "partial" | "downloading" | "missing" | "unreleased";
-export interface Album {
-  id: number; artist_id: number; mbid: string; title: string; disambiguation: string;
-  album_type: string;                // "Album", "EP", "Single"
-  secondary_types: string[];         // "Live", "Compilation", "Remix", "Soundtrack", …
-  release_date: string | null; year: number | null;
-  cover_url: string | null;
-  monitored: boolean;
-  status: AlbumStatus;
-  track_count: number;               // 0 until the track list has been fetched
-  track_file_count: number; size_on_disk: number;
-  quality: Quality | null;           // the worst quality among its files
-}
-export interface ArtistDetail extends Artist { albums: Album[] }
-export interface Track { id: number; disc: number; number: number; title: string; duration_ms: number | null; file: MediaFile | null }
-export interface AlbumDetail extends Album { artist_name: string; tracks: Track[] }
 export type AlbumMonitor = "all" | "latest" | "future" | "none";
 export interface NewArtist { mbid: string; quality_profile_id: number; root_folder_id: number; monitored: boolean; monitor: AlbumMonitor; search_now: boolean }
 export interface ArtistUpdate { monitored?: boolean; quality_profile_id?: number; monitor_new?: "all" | "none" }
@@ -560,24 +511,6 @@ export interface MusicProgress {
 
 // ---- Books and audiobooks ----
 
-export interface Author {
-  id: number; kind: "audiobook" | "book"; key: string; name: string; sort_name: string; overview: string; image_url: string | null;
-  monitored: boolean; monitor_new: "all" | "none"; quality_profile_id: number; root_folder_id: number; path: string;
-  book_file_count: number;           // books on disk
-  book_count: number;                // books on disk or monitored
-  size_on_disk: number;
-  linked: boolean;                   // found on Audible / OpenLibrary
-  added_at: string;
-}
-export type BookStatus = "downloaded" | "downloading" | "missing" | "unreleased";
-export interface Book {
-  id: number; author_id: number; key: string; title: string; subtitle: string;
-  series: string | null; series_position: string | null;
-  release_date: string | null; year: number | null; cover_url: string | null; overview: string;
-  narrators: string[]; runtime_min: number | null; monitored: boolean; status: BookStatus;
-  file_path: string | null; file_size: number | null; file_count: number | null; quality: Quality | null;
-}
-export interface AuthorDetail extends Author { books: Book[] }
 export interface BookDetail extends Book { author_name: string; kind: "audiobook" | "book"; files: { path: string; size: number; quality: string | null }[] }
 export interface AuthorLookup { key: string; name: string; known_for: string | null; author_id: number | null }
 export type BookMonitor = "all" | "future" | "none";
