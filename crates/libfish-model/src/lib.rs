@@ -7,12 +7,14 @@
 //! here, and are typed for TypeScript with `#[ts(as = ..)]` or `#[ts(type = ..)]`.
 
 mod books;
+mod changes;
 mod libraries;
 mod music;
 mod quality;
 mod video;
 
 pub use books::*;
+pub use changes::*;
 pub use libraries::*;
 pub use music::*;
 pub use quality::*;
@@ -38,5 +40,6 @@ mod typescript {
         ArtistDetail::export_all(&cfg).unwrap();
         AlbumDetail::export_all(&cfg).unwrap();
         AuthorDetail::export_all(&cfg).unwrap();
+        SyncPage::export_all(&cfg).unwrap();
     }
 }
