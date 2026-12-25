@@ -1,0 +1,21 @@
+[package]
+name = "blofish-images"
+description = "Picture cache shared by Blofish and Playfish: fetch from known image hosts, resize, keep on disk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+reqwest.workspace = true
+axum = { workspace = true, optional = true }
+url = "2.5.9"
+sha2 = "0.10"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+
+[features]
+# `response()`: a cached picture as an axum HTTP answer.
+axum = ["dep:axum"]
