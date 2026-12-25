@@ -14,7 +14,7 @@ export interface UserItem extends User {
 
 export type MediaType = "movie" | "tv";
 /** What a library holds: TMDB titles (MediaType) or music. */
-export type LibraryKind = MediaType | "music";
+export type LibraryKind = MediaType | "music" | "audiobook" | "book";
 
 export interface Settings {
   tmdb_api_key: string;              // TMDB v3 API key (or v4 read token); empty = use the built-in key
@@ -23,7 +23,9 @@ export interface Settings {
   torrent_api_key: string;
   plex_url: string;                  // "" = disabled
   plex_token: string;
-  plex_sign_in: boolean;             // anyone who owns or shares the Plex server can sign in with Plex
+  plex_sign_in: boolean;
+  audiobookshelf_url: string;        // "" = off; rescanned after book imports
+  audiobookshelf_token: string;             // anyone who owns or shares the Plex server can sign in with Plex
   readonly plex_client_id?: string;  // how Blofish names itself to plex.tv
   flaresolverr_url: string;           // FlareSolverr for sites behind Cloudflare/DDoS-Guard; "" = off
   region: string;                    // ISO 3166-1 country for age ratings, release dates and streaming, e.g. "US"
@@ -61,6 +63,11 @@ export interface Settings {
   album_folder_format: string;       // e.g. "{Album Title} ({Release Year})"
   track_file_format: string;         // e.g. "{track:00} - {Track Title}"
   multi_disc_track_file_format: string; // albums of more than one disc, e.g. "{medium}-{track:00} - {Track Title}"
+  rename_books: boolean;
+  author_folder_format: string;      // e.g. "{Author Name}"
+  book_folder_format: string;        // e.g. "{Book Title} ({Release Year})"
+  book_file_format: string;
+  image_cache_kinds: LibraryKind[];  // kinds whose pictures go through the server's image cache          // an ebook, or an audiobook that is one file, e.g. "{Book Title} - {Author Name}"
 }
 
 /** GET …/rename: what renaming one movie or series to the naming formats would do. */
@@ -105,6 +112,9 @@ export interface NamingExamples {
   album_folder: string;
   track_file: string;
   multi_disc_track_file: string;
+  author_folder: string;
+  book_folder: string;
+  book_file: string;
   errors: string[];
 }
 
@@ -194,7 +204,8 @@ export interface LibraryMove {
 export interface MoveOutcome { moved: number; failed: { title: string; error: string }[] }
 export interface SortPreview { moves: LibraryMove[]; pending: number }
 
-export interface Quality { id: string; name: string; resolution: number; source: string; rank: number; kind: "video" | "audio" }
+export interface Quality { id: string; name: string; resolution: number; source: string; rank: number; kind: QualityKind }
+export type QualityKind = "video" | "audio" | "ebook" | "audiobook";
 // id examples: "webdl-1080p", "bluray-2160p", "remux-1080p", "hdtv-720p", "unknown"; music: "flac", "mp3-320", "audio-unknown"
 
 export interface QualityProfile {
@@ -202,7 +213,7 @@ export interface QualityProfile {
   qualities: string[];        // allowed Quality ids
   cutoff: string;             // Quality id; upgrades stop once reached
   upgrade_allowed: boolean;
-  readonly kind: "video" | "audio"; // from its qualities: a profile holds one kind
+  readonly kind: QualityKind;  // from its qualities: a profile holds one kind
 }
 
 export type IndexerKind = "torznab" | "definition";
@@ -273,6 +284,7 @@ export interface Movie {
   path: string; status: MovieStatus;
   file: MediaFile | null;
   added_at: string;
+  genres: string[]; language: string | null; certification: string | null;   // from TMDB
 }
 export interface MediaFile { path: string; size: number; quality: Quality; imported_at: string }
 
@@ -283,6 +295,8 @@ export interface Series {
   monitored: boolean; quality_profile_id: number; root_folder_id: number; path: string;
   episode_count: number; episode_file_count: number;   // counts exclude specials (season 0)
   added_at: string;
+  genres: string[]; language: string | null; certification: string | null;   // from TMDB
+  size_on_disk: number;              // in the list only
 }
 export interface Episode {
   id: number; series_id: number; season: number; episode: number;
@@ -357,6 +371,7 @@ export interface QueueItem {
   id: number; info_hash: string; title: string;
   media_type: LibraryKind; movie_id: number | null; series_id: number | null; episode_ids: number[];
   artist_id: number | null; album_ids: number[];
+  author_id: number | null; book_id: number | null;
   media_title: string;               // "The Matrix (1999)", "Severance S02E03" or "Radiohead - OK Computer (1997)"
   quality: Quality; size: number; indexer: string | null;
   status: DownloadStatus;
@@ -414,7 +429,7 @@ export interface HistoryItem {
 
 export interface WantedItem {                     // used by /wanted/*
   media_type: LibraryKind; movie_id: number | null; episode_id: number | null; series_id: number | null;
-  artist_id: number | null; album_id: number | null;
+  artist_id: number | null; album_id: number | null; author_id: number | null; book_id: number | null;
   title: string;                           // display title
   air_date: string | null; current_quality: Quality | null; cutoff: string;
 }
@@ -432,19 +447,19 @@ export interface Page<T> { items: T[]; total: number; page: number; page_size: n
 
 // ---- Request / response shapes from the endpoint tables ----
 
-export interface AuthStatus { setup_required: boolean; user: User | null; plex_sign_in?: boolean }
+export interface AuthStatus { setup_required: boolean; user: User | null; plex_sign_in?: boolean; uncached_image_kinds?: LibraryKind[] }
 export interface PlexSignIn { id: string; auth_url: string }
 export type PlexSignInResult = { status: "pending" } | { status: "ok"; user: User };
 export interface Credentials { username: string; password: string }
 export interface NewUser { username: string; password: string; role: Role; auto_approve?: boolean }
 export interface UserUpdate { password?: string; role?: Role; auto_approve?: boolean }
 
-export type TestTarget = "torrent" | "plex" | "tmdb" | "flaresolverr";
+export type TestTarget = "torrent" | "plex" | "tmdb" | "flaresolverr" | "audiobookshelf";
 export type NewRootFolder = { path: string; library_id: number };
 export type ProfileInput = Omit<QualityProfile, "id" | "kind">;
 export type IndexerInput = Omit<Indexer, "id" | "last_error" | "disabled_until" | "added_at" | "last_ok_at">;
 
-export interface GrabRequest { release: Release; movie_id?: number; series_id?: number; episode_ids?: number[]; album_id?: number }
+export interface GrabRequest { release: Release; movie_id?: number; series_id?: number; episode_ids?: number[]; album_id?: number; book_id?: number }
 
 export type NewRequest =
   | { media_type: MediaType; tmdb_id: number; seasons?: number[] }
@@ -543,6 +558,34 @@ export interface MusicProgress {
   matching: boolean;                  // the music task is running now
 }
 
+// ---- Books and audiobooks ----
+
+export interface Author {
+  id: number; kind: "audiobook" | "book"; key: string; name: string; sort_name: string; overview: string; image_url: string | null;
+  monitored: boolean; monitor_new: "all" | "none"; quality_profile_id: number; root_folder_id: number; path: string;
+  book_file_count: number;           // books on disk
+  book_count: number;                // books on disk or monitored
+  size_on_disk: number;
+  linked: boolean;                   // found on Audible / OpenLibrary
+  added_at: string;
+}
+export type BookStatus = "downloaded" | "downloading" | "missing" | "unreleased";
+export interface Book {
+  id: number; author_id: number; key: string; title: string; subtitle: string;
+  series: string | null; series_position: string | null;
+  release_date: string | null; year: number | null; cover_url: string | null; overview: string;
+  narrators: string[]; runtime_min: number | null; monitored: boolean; status: BookStatus;
+  file_path: string | null; file_size: number | null; file_count: number | null; quality: Quality | null;
+}
+export interface AuthorDetail extends Author { books: Book[] }
+export interface BookDetail extends Book { author_name: string; kind: "audiobook" | "book"; files: { path: string; size: number; quality: string | null }[] }
+export interface AuthorLookup { key: string; name: string; known_for: string | null; author_id: number | null }
+export type BookMonitor = "all" | "future" | "none";
+export interface NewAuthor { kind: "audiobook" | "book"; key: string; name: string; quality_profile_id: number; root_folder_id: number; monitored: boolean; monitor: BookMonitor; search_now: boolean }
+export interface BookProgress { files: number; books_on_disk: number; books_to_link: number; unmatched_files: number; matching: boolean }
+
 export type TaskName = "rss" | "downloads" | "hunter" | "refresh_series" | "plex_sync";
 export type DiscoverTrendingType = MediaType | "all";
 export type MediaRequest = Request;
+
+export interface ImageCacheStats { files: number; bytes: number }

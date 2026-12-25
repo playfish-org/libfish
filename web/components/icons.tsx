@@ -238,6 +238,19 @@ export const Icons = {
       <circle cx="18" cy="16" r="3" />
     </Svg>
   ),
+  headphones: (
+    <Svg>
+      <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+      <rect x="3" y="14" width="4" height="6" rx="1.5" />
+      <rect x="17" y="14" width="4" height="6" rx="1.5" />
+    </Svg>
+  ),
+  book: (
+    <Svg>
+      <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" />
+      <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19" />
+    </Svg>
+  ),
   chevronLeft: (
     <Svg>
       <path d="M15 6l-6 6 6 6" />

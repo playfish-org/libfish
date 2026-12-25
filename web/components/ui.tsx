@@ -1,6 +1,8 @@
+import type { LibraryKind } from "../api/types";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { errorMessage } from "../lib/format";
+import { img } from "../lib/images";
 
 type Variant = "primary" | "ghost" | "danger" | "subtle";
 
@@ -369,7 +371,8 @@ export function Pagination({
   );
 }
 
-export function Poster({ url, title, className }: { url: string | null; title: string; className?: string }) {
+/** A poster or cover, through the image cache; `width` is about how wide it shows (grids: 300). */
+export function Poster({ url, title, className, width = 300, kind }: { url: string | null; title: string; className?: string; width?: number; kind?: LibraryKind }) {
   const [failed, setFailed] = useState(false);
   if (!url || failed) {
     const initials = title
@@ -384,7 +387,7 @@ export function Poster({ url, title, className }: { url: string | null; title: s
       </div>
     );
   }
-  return <img className={`poster ${className ?? ""}`} src={url} alt={title} loading="lazy" onError={() => setFailed(true)} />;
+  return <img className={`poster ${className ?? ""}`} src={img(url, width, kind) ?? undefined} alt={title} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
 
 export function SearchInput({

@@ -3673,3 +3673,148 @@ input.mono {
   align-items: center;
   margin-bottom: 14px;
 }
+
+/* ---------- library filter and sort (lib/listView.tsx) ---------- */
+
+.lv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: -8px 0 18px;
+}
+.lv-dropdown {
+  position: relative;
+}
+.lv-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.lv-trigger:hover,
+.lv-trigger.active {
+  color: var(--accent-strong);
+}
+.lv-caret {
+  font-size: 11px;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.lv-caret.up {
+  transform: rotate(180deg);
+}
+.lv-dir {
+  color: var(--accent);
+  font-weight: 600;
+}
+.lv-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 230px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.lv-scroll {
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+}
+.lv-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 7px 10px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lv-item:hover {
+  background: var(--accent-soft);
+}
+.lv-item.on {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.lv-item.on:not(:has(.lv-dir, .lv-count))::after {
+  content: "✓";
+}
+.lv-back {
+  color: var(--muted);
+  font-weight: 600;
+}
+.lv-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lv-sep {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--border);
+}
+.lv-total {
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: var(--neutral-soft);
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.lv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.lv-chip span {
+  font-size: 10px;
+}
+.lv-clear {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+th.sortable:hover,
+th.sorted {
+  color: var(--text-strong);
+}
+.sort-arrow {
+  display: inline-block;
+  width: 1em;
+  margin-left: 4px;
+  color: var(--accent);
+}
