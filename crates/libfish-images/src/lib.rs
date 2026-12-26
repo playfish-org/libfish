@@ -17,7 +17,7 @@
 //! Layout: `<dir>/<first two hex of key>/<key>` (the original), `<key>-w<width>` (copies),
 //! `<key>.missing` (the host didn't have it). A key is a hash of the source.
 
-use anyhow::{bail, Context};
+use anyhow::{Context, bail};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -34,7 +34,8 @@ pub fn allowed(u: &url::Url) -> bool {
         return false;
     }
     let Some(host) = u.host_str() else { return false };
-    const EXACT: &[&str] = &["image.tmdb.org", "coverartarchive.org", "covers.openlibrary.org", "thumb.wikimedia.org", "upload.wikimedia.org", "m.media-amazon.com"];
+    const EXACT: &[&str] =
+        &["image.tmdb.org", "coverartarchive.org", "covers.openlibrary.org", "thumb.wikimedia.org", "upload.wikimedia.org", "m.media-amazon.com"];
     const SUFFIX: &[&str] = &[".archive.org", ".ssl-images-amazon.com", ".media-amazon.com", ".fanart.tv", ".audnex.us"];
     host == "archive.org" || EXACT.contains(&host) || SUFFIX.iter().any(|s| host.ends_with(s))
 }

@@ -11,7 +11,7 @@
 //! [`BlofishClient::watch`] rings whenever something changes (Blofish's server-sent events), so
 //! a client can sync straight away instead of polling.
 
-use anyhow::{anyhow, bail, Context};
+use anyhow::{Context, anyhow, bail};
 use blofish_model::{AlbumDetail, Artist, ArtistDetail, Author, AuthorDetail, Episode, Library, Movie, Series, SeriesDetail, SyncPage};
 use futures::StreamExt;
 use serde::de::DeserializeOwned;
