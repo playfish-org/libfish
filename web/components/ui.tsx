@@ -387,7 +387,18 @@ export function Poster({ url, title, className, width = 300, kind }: { url: stri
       </div>
     );
   }
-  return <img className={`poster ${className ?? ""}`} src={img(url, width, kind) ?? undefined} alt={title} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  return (
+    <img
+      className={`poster ${className ?? ""}`}
+      src={img(url, width, kind) ?? undefined}
+      alt={title}
+      loading="lazy"
+      decoding="async"
+      // (Playfish on a TV fades posters in once they're there.)
+      onLoad={(e) => e.currentTarget.classList.add("loaded")}
+      onError={() => setFailed(true)}
+    />
+  );
 }
 
 export function SearchInput({
