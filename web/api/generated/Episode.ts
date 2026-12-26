@@ -2,4 +2,8 @@
 import type { EpisodeStatus } from "./EpisodeStatus";
 import type { MediaFile } from "./MediaFile";
 
-export type Episode = { id: number, series_id: number, season: number, episode: number, title: string, air_date: string | null, overview: string, monitored: boolean, status: EpisodeStatus, file: MediaFile | null, };
+export type Episode = { id: number, series_id: number, season: number, episode: number, title: string, air_date: string | null, overview: string, monitored: boolean, status: EpisodeStatus, file: MediaFile | null, 
+/**
+ * A frame of the episode (TMDB's), for players to show.
+ */
+still_url: string | null, };

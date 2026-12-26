@@ -91,6 +91,9 @@ pub struct Episode {
     pub monitored: bool,
     pub status: EpisodeStatus,
     pub file: Option<MediaFile>,
+    /// A frame of the episode (TMDB's), for players to show.
+    #[serde(default)]
+    pub still_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
