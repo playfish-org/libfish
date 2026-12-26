@@ -1,3 +1,9 @@
+# crates/blofish-images/Cargo.toml
+# Blofish: https://playfish.org
+# Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+#
+# Cargo manifest for the shared picture cache crate.
+
 [package]
 name = "blofish-images"
 description = "Picture cache shared by Blofish and Playfish: fetch from known image hosts, resize, keep on disk"

@@ -1,3 +1,9 @@
+// web/src/components/Shelf.tsx
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// A titled horizontal scroller with snap points and arrow buttons.
+
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icons } from "./icons";
 

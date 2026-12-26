@@ -1,3 +1,9 @@
+// crates/blofish-model/src/lib.rs
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Shared library data model for Blofish and Playfish, with TypeScript generation.
+
 //! The Blofish library as its API serves it: movies, series, music and books, with their files
 //! and qualities. Plain data only (no database, no HTTP), so Blofish (which serves it) and
 //! Playfish (which reads it) share one definition, and the web app's TypeScript types are

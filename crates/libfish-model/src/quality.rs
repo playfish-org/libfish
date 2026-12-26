@@ -1,3 +1,9 @@
+// crates/blofish-model/src/quality.rs
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Data types for qualities and their ranking.
+
 use serde::{Deserialize, Serialize};
 
 /// What a quality is for: a quality profile holds qualities of one kind.

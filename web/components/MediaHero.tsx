@@ -1,3 +1,9 @@
+// web/src/components/MediaHero.tsx
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Backdrop and poster header shared by the movie, series, artist and album pages.
+
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { Icons } from "./icons";

@@ -1,3 +1,9 @@
+// crates/blofish-images/src/lib.rs
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Picture cache shared by Blofish and Playfish: fetching, resizing and serving images.
+
 //! Picture cache, shared by Blofish and Playfish. Pictures from TMDB, the Cover Art Archive,
 //! Wikimedia, Audible and OpenLibrary are fetched once and kept in a folder; pages then load them
 //! from the app, with a long cache lifetime. Grids ask for a width and get a smaller copy, made

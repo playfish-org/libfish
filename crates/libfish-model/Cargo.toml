@@ -1,3 +1,9 @@
+# crates/blofish-model/Cargo.toml
+# Blofish: https://playfish.org
+# Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+#
+# Cargo manifest for the shared library data model crate.
+
 [package]
 name = "blofish-model"
 description = "The Blofish library as its API serves it: shared by Blofish and Playfish"

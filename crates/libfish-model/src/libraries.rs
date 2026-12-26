@@ -1,3 +1,9 @@
+// crates/blofish-model/src/libraries.rs
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Data types for libraries and library kinds.
+
 use serde::{Deserialize, Serialize};
 
 /// The kinds of library, as the database and API spell them.

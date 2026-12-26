@@ -1,3 +1,9 @@
+// crates/blofish-model/src/changes.rs
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Data types for the library change feed.
+
 use serde::{Deserialize, Serialize};
 
 /// What kind of thing changed in the library.

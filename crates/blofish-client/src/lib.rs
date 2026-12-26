@@ -1,3 +1,9 @@
+// crates/blofish-client/src/lib.rs
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Typed API-key client for reading Blofish's library, pictures and change feed.
+
 //! A typed client for Blofish's API, for apps that read its library with an API key (Playfish).
 //! Types come from blofish-model, so both sides agree on them.
 //!

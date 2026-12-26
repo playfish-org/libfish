@@ -1,3 +1,9 @@
+// web/src/lib/images.ts
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Builds picture URLs that go through Blofish's image cache at a given width.
+
 import type { LibraryKind } from "../api/types";
 
 /** Hosts the server's image cache fetches from (kept in step with `images::allowed`). */

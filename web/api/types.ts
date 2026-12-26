@@ -1,3 +1,9 @@
+// web/src/api/types.ts
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// TypeScript types for the Blofish API, mirroring the server's JSON.
+
 // Library types are generated from crates/blofish-model (cargo test -p blofish-model --features ts).
 import type { Album } from "./generated/Album";
 import type { AlbumDetail } from "./generated/AlbumDetail";

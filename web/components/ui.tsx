@@ -1,3 +1,9 @@
+// web/src/components/ui.tsx
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Shared UI pieces: buttons, badges, posters, dialogs, tabs and form fields.
+
 import type { LibraryKind } from "../api/types";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";

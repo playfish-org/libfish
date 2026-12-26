@@ -1,3 +1,9 @@
+// crates/blofish-model/src/music.rs
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Data types for artists, albums and tracks.
+
 use serde::{Deserialize, Serialize};
 
 use crate::{MediaFile, Quality};

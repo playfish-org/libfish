@@ -1,3 +1,9 @@
+// web/src/lib/format.ts
+// Blofish: https://playfish.org
+// Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+//
+// Formatters for sizes, dates, durations and other values shown in the UI.
+
 const UNITS = ["B", "KB", "MB", "GB", "TB", "PB"];
 
 export function formatBytes(n: number | null | undefined, digits = 1): string {
