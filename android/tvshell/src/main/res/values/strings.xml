@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  android/tvshell/src/main/res/values/strings.xml
+  Libfish: https://playfish.org
+  Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+
+  Text the TV shell shows (%1$s: the app's name).
+-->
+<resources>
+    <string name="shell_setup_title">Connect to %1$s</string>
+    <string name="shell_setup_hint">%1$s\'s address on your network, as you open it in a browser.</string>
+    <string name="shell_connect">Connect</string>
+    <string name="shell_checking">Checking…</string>
+    <string name="shell_unreachable">Can\'t reach %1$s at %2$s (%3$s). Is this TV on the same network?</string>
+    <string name="shell_not_app">%2$s answers, but it isn\'t %1$s.</string>
+    <string name="shell_error_title">Can\'t reach %1$s</string>
+    <string name="shell_retry">Try again</string>
+    <string name="shell_change_server">Change address</string>
+</resources>

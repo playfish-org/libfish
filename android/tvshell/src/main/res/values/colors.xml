@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  android/tvshell/src/main/res/values/colors.xml
+  Libfish: https://playfish.org
+  Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+
+  The TV shell's colours (the apps' web apps' own; an app may override them by name).
+-->
+<resources>
+    <color name="shell_bg">#0c1218</color>
+    <color name="shell_accent">#3cc8c0</color>
+    <color name="shell_accent_ink">#04110f</color>
+    <color name="shell_text">#e8eef2</color>
+    <color name="shell_muted">#8a9aa6</color>
+    <color name="shell_warn">#e5a00d</color>
+</resources>

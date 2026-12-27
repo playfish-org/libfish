@@ -1,0 +1,76 @@
+/* web/remote.css
+   Libfish: https://playfish.org
+   Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
+
+   The TV layout (html.tv) and the remote's focus (html.remote) both apps share (lib/remote.ts). */
+
+/* Sizes follow the screen: an Android TV gives the page about 960 x 540 (each pixel two of the
+   panel's), a TV browser or a computer 1920 x 1080. The menu is a strip of icons down the left,
+   opening over the page (solid, the page dimmed) while it has the focus.
+
+   The focus, from across the room (html.remote: wherever the remote is used, in either layout):
+   what has the focus lights up (white, with dark text) or gets a bright edge that hugs its own
+   shape, and lifts with a soft shadow. Nothing draws a ring with a gap round it. (:where() keeps
+   these easy to override.) Cards: shelves clip anything outside a card, so the focus is a ring on
+   the poster itself. Switches, checkboxes and choices: the whole row lights up. */
+
+html.tv { font-size: clamp(15px, 0.6vw + 10px, 22px); --tv-rail: 84px; --tv-sidebar: clamp(260px, 22vw, 340px); }
+html.tv body { cursor: none; }
+html.tv .sidebar {
+  width: var(--tv-rail); overflow: hidden; border-right: 0; background: rgb(10 14 19 / 0.9);
+  transition: width 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+html.tv .sidebar:focus-within { width: var(--tv-sidebar); background: #0e141b; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55), 30px 0 80px rgb(0 0 0 / 0.8); }
+html.tv .sidebar .nav-sections { overflow-x: hidden; scrollbar-width: none; }
+html.tv .sidebar .nav-link { white-space: nowrap; }
+html.tv .sidebar .nav-link svg { width: 24px; height: 24px; flex: none; }
+html.tv .sidebar .nav-link > span, html.tv .sidebar .nav-title, html.tv .sidebar .brand-name {
+  opacity: 0; transition: opacity 0.15s ease; overflow: hidden; text-overflow: ellipsis;
+}
+html.tv .sidebar:focus-within .nav-link > span, html.tv .sidebar:focus-within .nav-title, html.tv .sidebar:focus-within .brand-name { opacity: 1; transition-delay: 0.08s; }
+html.tv .content { margin-left: var(--tv-rail); }
+html.tv .sidebar:not(:focus-within) .nav-title { height: 0; padding: 0; }
+html.tv .sidebar:not(:focus-within) .nav-section { margin-top: 6px; }
+html.tv .nav-link { padding: 0.5em 0.8em; font-size: 1.05rem; }
+html.tv .page { padding: 1.6rem 2.2rem 3rem; max-width: none; }
+html.tv .poster-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(120px, 11vw, 200px), 1fr)); gap: 1.3rem; }
+html.tv .shelf .shelf-track { padding: 22px 26px 26px; scroll-padding: 40px; margin: 0 -26px; }
+html.tv .media-card { width: auto; }
+html.tv .shelf .media-card { width: clamp(120px, 11vw, 200px); flex: none; }
+html.tv .shelf-arrows { display: none; }
+html.tv .btn { padding: 12px 20px; font-size: 1rem; }
+html.remote :focus { outline: none; }
+html.remote :is(a, button, input, select, textarea, label, [tabindex]) { scroll-margin: 48px 32px; }
+html.remote :where(.btn, .icon-btn, button, .nav-link) { transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+html.remote :where(.btn, .icon-btn, button, .nav-link):focus { background: #fff; color: #0c1218; border-color: #fff; box-shadow: 0 8px 24px rgb(0 0 0 / 0.45); transform: scale(1.04); }
+html.remote :where(.btn, .icon-btn, button, .nav-link):focus :is(svg, span, small) { color: #0c1218; }
+html.remote :where(.nav-link, .lv-menu button):focus { transform: none; box-shadow: none; }
+html.remote .lv-trigger { padding: 6px 14px; border-radius: 999px; }
+html.remote .lv-controls { margin-left: -14px; }
+html.remote :where(select, input:not([type="checkbox"], [type="radio"]), textarea):focus,
+html.remote .search-input:focus-within {
+  border-color: #fff; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.22), 0 8px 24px rgb(0 0 0 / 0.4);
+}
+html.remote .search-input input:focus { box-shadow: none; }
+html.remote :is(.toggle, .check) { padding: 8px 14px; margin-inline: -14px; border-radius: 12px; transition: background 0.15s ease, box-shadow 0.15s ease; }
+html.remote :is(.toggle, .check):has(input:focus) { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9); }
+html.remote .toggle input:focus-visible + .toggle-track { box-shadow: none; }
+html.remote :where(a, [tabindex]):focus { box-shadow: 0 0 0 3px #fff; border-radius: 8px; }
+html.remote .media-card { transition: transform 0.18s ease; outline: none !important; }
+html.remote .media-card .poster { transition: box-shadow 0.18s ease; }
+html.remote .media-card:focus { transform: scale(1.07); z-index: 2; box-shadow: none; }
+html.remote .media-card:focus .poster { box-shadow: 0 0 0 3px rgb(255 255 255 / 0.92), 0 16px 36px rgb(0 0 0 / 0.7); }
+html.remote .media-card:focus .media-card-title { color: #fff; }
+html.remote .shelf-track { padding-top: 22px; padding-bottom: 22px; padding-left: 20px; padding-right: 20px; }
+html.tv .panel { padding: 24px 28px; margin-bottom: 22px; }
+html.tv .panel > .btn { margin-top: 24px; }
+html.motion .remote-press { transform: scale(0.95) !important; transition-duration: 0.08s !important; }
+html.motion .media-card.remote-press { transform: scale(1.0) !important; }
+/* The menu's foot (Blofish: the avatar, About and Sign out): only the avatar while the menu is a
+   strip of icons; its name and buttons once it opens. */
+html.tv .sidebar .sidebar-foot { white-space: nowrap; overflow: hidden; }
+html.tv .sidebar .whoami > div { opacity: 0; transition: opacity 0.15s ease; overflow: hidden; text-overflow: ellipsis; }
+html.tv .sidebar:focus-within .whoami > div { opacity: 1; transition-delay: 0.08s; }
+html.tv .sidebar:not(:focus-within) .sidebar-foot .icon-btn { display: none; }
+/* Table rows that open something (a film, an artist): the row lights up. */
+html.remote tr[tabindex]:focus { background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9); }

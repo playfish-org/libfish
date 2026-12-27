@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Spinner } from "./ui";
+import type { TvBridge } from "../lib/remote";
 
 /** What the server says it is (GET /api/about on both apps). */
 export interface AboutInfo {
@@ -55,6 +56,49 @@ export async function newerWebBuild(name: string): Promise<UpdateOffer | null> {
     title: info.version === PAGE_VERSION ? `A newer build of ${name} is ready` : `${name} ${info.version} is ready`,
     detail: `It's on the server already: updating reloads ${name} with it.`,
     install: () => window.location.reload(),
+  };
+}
+
+/** "0.3.0" → 300, as the Android TV apps make their versionCode; null if it isn't one. */
+export function versionCode(v: string): number | null {
+  const p = v.split(".").map(Number);
+  return p.length === 3 && p.every((n) => Number.isInteger(n) && n >= 0) ? p[0] * 10000 + p[1] * 100 + p[2] : null;
+}
+
+interface GitHubRelease {
+  tag_name: string;
+  draft: boolean;
+  prerelease: boolean;
+  body: string | null;
+  assets: { name: string }[];
+}
+
+/**
+ * A newer release of the Android TV app this page runs in (`tv`, the app's bridge: on GitHub,
+ * `repo`'s releases tagged `tag` + version, with an APK attached) than the app: UPDATE has the app
+ * download and install it (the app looks again itself, in its own repository only). Null outside
+ * the app.
+ */
+export async function newerTvApp(o: { tv: TvBridge | null; repo: string; tag: string; name: string }): Promise<UpdateOffer | null> {
+  const tv = o.tv;
+  const have = tv?.appVersion?.();
+  if (!tv || !have) return null;
+  const r = await fetch(`https://api.github.com/repos/${o.repo}/releases?per_page=30`, { headers: { Accept: "application/vnd.github+json" } });
+  if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
+  let best: { version: string; notes: string; code: number } | null = null;
+  for (const rel of (await r.json()) as GitHubRelease[]) {
+    if (rel.draft || rel.prerelease || !rel.tag_name.startsWith(o.tag) || !rel.assets.some((a) => a.name.endsWith(".apk"))) continue;
+    const version = rel.tag_name.slice(o.tag.length);
+    const code = versionCode(version);
+    if (code !== null && (!best || code > best.code)) best = { version, notes: (rel.body ?? "").trim(), code };
+  }
+  if (!best || best.code <= (versionCode(have) ?? 0)) return null;
+  return {
+    id: `tv:${best.version}`,
+    title: `${o.name} for Android TV ${best.version} is available`,
+    detail: best.notes || undefined,
+    // (The app before installUpdate has only "check", which offers it again.)
+    install: () => (tv.installUpdate ? tv.installUpdate() : tv.checkForUpdate?.()),
   };
 }
 
@@ -156,6 +200,7 @@ export function AboutDialog({
   site = "https://playfish.org",
   owner = "Michael Mattsson",
   closeLabel = "Close",
+  extra,
 }: {
   name: string;
   mark: ReactNode;
@@ -170,6 +215,8 @@ export function AboutDialog({
   owner?: string;
   /** CLOSE's label ("No thanks" when the dialog asks about an update at start-up). */
   closeLabel?: string;
+  /** Under the buttons: something more the app offers here (the TV app's "Change address…"). */
+  extra?: ReactNode;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const update = useRef<HTMLButtonElement>(null);
@@ -249,6 +296,7 @@ export function AboutDialog({
             <span>{closeLabel}</span>
           </button>
         </div>
+        {extra && <div className="about-extra">{extra}</div>}
         <div className="about-foot">
           <a href={site} target="_blank" rel="noreferrer">
             {host}

@@ -1,2 +1,5 @@
 /target
 node_modules/
+# The TV shell, built by an app's Android TV project.
+/android/**/build/
+.gradle/
