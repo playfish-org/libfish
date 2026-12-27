@@ -1,5 +1,5 @@
-// crates/blofish-model/src/lib.rs
-// Blofish: https://playfish.org
+// crates/libfish-model/src/lib.rs
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // Shared library data model for Blofish and Playfish, with TypeScript generation.
@@ -34,7 +34,7 @@ mod typescript {
     /// Writes web/src/api/generated/*.ts. Commit the result.
     #[test]
     fn export_typescript() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web/src/api/generated");
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web/api/generated");
         let cfg = Config::new().with_large_int("number").with_out_dir(&dir);
         Library::export_all(&cfg).unwrap();
         Movie::export_all(&cfg).unwrap();

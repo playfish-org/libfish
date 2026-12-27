@@ -1,5 +1,5 @@
-// web/src/lib/listView.tsx
-// Blofish: https://playfish.org
+// web/lib/listView.tsx
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // Plex-style filtering and sorting for the library pages, remembered per library.

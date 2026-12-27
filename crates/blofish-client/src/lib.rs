@@ -1,5 +1,5 @@
 // crates/blofish-client/src/lib.rs
-// Blofish: https://playfish.org
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // Typed API-key client for reading Blofish's library, pictures and change feed.
@@ -12,8 +12,8 @@
 //! a client can sync straight away instead of polling.
 
 use anyhow::{Context, anyhow, bail};
-use blofish_model::{AlbumDetail, Artist, ArtistDetail, Author, AuthorDetail, Episode, Library, Movie, Series, SeriesDetail, SyncPage};
 use futures::StreamExt;
+use libfish_model::{AlbumDetail, Artist, ArtistDetail, Author, AuthorDetail, Episode, Library, Movie, Series, SeriesDetail, SyncPage};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;

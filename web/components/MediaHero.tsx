@@ -1,5 +1,5 @@
-// web/src/components/MediaHero.tsx
-// Blofish: https://playfish.org
+// web/components/MediaHero.tsx
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // Backdrop and poster header shared by the movie, series, artist and album pages.

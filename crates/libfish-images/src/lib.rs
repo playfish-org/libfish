@@ -1,5 +1,5 @@
-// crates/blofish-images/src/lib.rs
-// Blofish: https://playfish.org
+// crates/libfish-images/src/lib.rs
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // Picture cache shared by Blofish and Playfish: fetching, resizing and serving images.
@@ -356,9 +356,9 @@ mod tests {
     }
 
     fn temp_cache(name: &str) -> ImageCache {
-        let dir = std::env::temp_dir().join(format!("blofish-images-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("libfish-images-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        ImageCache::new(dir, "blofish-images-test")
+        ImageCache::new(dir, "libfish-images-test")
     }
 
     #[test]
@@ -416,7 +416,7 @@ mod tests {
 
     #[test]
     fn folder_covers() {
-        let d = std::env::temp_dir().join(format!("blofish-images-folder-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("libfish-images-folder-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         for n in ["a.jpg", "Front.JPG", ".hidden-cover.jpg", "notes.txt"] {

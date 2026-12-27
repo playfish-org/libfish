@@ -1,5 +1,5 @@
-// crates/blofish-model/src/libraries.rs
-// Blofish: https://playfish.org
+// crates/libfish-model/src/libraries.rs
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // Data types for libraries and library kinds.

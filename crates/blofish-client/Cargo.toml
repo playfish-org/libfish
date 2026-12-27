@@ -1,5 +1,5 @@
 # crates/blofish-client/Cargo.toml
-# Blofish: https://playfish.org
+# Libfish: https://playfish.org
 # Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 #
 # Cargo manifest for the typed Blofish API client crate.
@@ -9,7 +9,8 @@ name = "blofish-client"
 description = "Typed client for Blofish's API, with an API key: the library, pictures and its change feed"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
+publish.workspace = true
 
 [dependencies]
 anyhow.workspace = true
@@ -19,4 +20,4 @@ tokio.workspace = true
 tracing.workspace = true
 reqwest = { workspace = true, features = ["stream"] }
 futures = "0.3"
-blofish-model.workspace = true
+libfish-model.workspace = true

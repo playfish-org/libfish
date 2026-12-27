@@ -1,5 +1,5 @@
-// web/src/api/types.ts
-// Blofish: https://playfish.org
+// web/api/types.ts
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // TypeScript types for the Blofish API, mirroring the server's JSON.

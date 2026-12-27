@@ -1,15 +1,16 @@
-# crates/blofish-model/Cargo.toml
-# Blofish: https://playfish.org
+# crates/libfish-model/Cargo.toml
+# Libfish: https://playfish.org
 # Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 #
 # Cargo manifest for the shared library data model crate.
 
 [package]
-name = "blofish-model"
-description = "The Blofish library as its API serves it: shared by Blofish and Playfish"
+name = "libfish-model"
+description = "The media library's data model, as Blofish's API serves it: shared by Blofish and Playfish"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file.workspace = true
+publish.workspace = true
 
 [dependencies]
 serde.workspace = true
@@ -17,7 +18,7 @@ ts-rs = { version = "12", optional = true }
 sqlx = { version = "0.8", default-features = false, features = ["sqlite", "derive"], optional = true }
 
 [features]
-# Generates the web app's TypeScript types: `cargo test -p blofish-model --features ts`.
+# Generates the web app's TypeScript types: `cargo test -p libfish-model --features ts`.
 ts = ["dep:ts-rs"]
 # Lets the server read RootFolder straight from the database.
 sqlx = ["dep:sqlx"]

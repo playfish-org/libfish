@@ -1,5 +1,5 @@
-// web/src/lib/format.ts
-// Blofish: https://playfish.org
+// web/lib/format.ts
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // Formatters for sizes, dates, durations and other values shown in the UI.

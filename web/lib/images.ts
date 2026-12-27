@@ -1,5 +1,5 @@
-// web/src/lib/images.ts
-// Blofish: https://playfish.org
+// web/lib/images.ts
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // Builds picture URLs that go through Blofish's image cache at a given width.

@@ -1,5 +1,5 @@
-// web/src/components/Shelf.tsx
-// Blofish: https://playfish.org
+// web/components/Shelf.tsx
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // A titled horizontal scroller with snap points and arrow buttons.

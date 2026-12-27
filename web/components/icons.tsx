@@ -1,5 +1,5 @@
-// web/src/components/icons.tsx
-// Blofish: https://playfish.org
+// web/components/icons.tsx
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // The Blofish pufferfish mark and the app's other SVG icons.

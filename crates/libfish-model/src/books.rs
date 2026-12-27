@@ -1,5 +1,5 @@
-// crates/blofish-model/src/books.rs
-// Blofish: https://playfish.org
+// crates/libfish-model/src/books.rs
+// Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
 // Data types for authors, books and audiobooks.
