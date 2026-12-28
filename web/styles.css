@@ -1076,6 +1076,13 @@ input[type="checkbox"] {
   justify-content: center;
   margin-top: 0.8rem;
 }
+.about-notice {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  opacity: 0.85;
+}
 .about-foot {
   display: flex;
   justify-content: space-between;

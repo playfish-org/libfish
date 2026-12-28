@@ -201,6 +201,7 @@ export function AboutDialog({
   owner = "Michael Mattsson",
   closeLabel = "Close",
   extra,
+  notice = "This product uses the TMDB API but is not endorsed or certified by TMDB.",
 }: {
   name: string;
   mark: ReactNode;
@@ -217,6 +218,8 @@ export function AboutDialog({
   closeLabel?: string;
   /** Under the buttons: something more the app offers here (the TV app's "Change address…"). */
   extra?: ReactNode;
+  /** Small print above the foot: TMDB's attribution (its terms ask for it where its data shows). */
+  notice?: ReactNode;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const update = useRef<HTMLButtonElement>(null);
@@ -297,6 +300,7 @@ export function AboutDialog({
           </button>
         </div>
         {extra && <div className="about-extra">{extra}</div>}
+        {notice && <p className="about-notice">{notice}</p>}
         <div className="about-foot">
           <a href={site} target="_blank" rel="noreferrer">
             {host}
