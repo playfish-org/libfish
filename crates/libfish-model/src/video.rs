@@ -30,7 +30,8 @@ pub enum MovieStatus {
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct Movie {
     pub id: i64,
-    pub tmdb_id: i64,
+    /// None: a video on disk that isn't on TMDB (Blofish's scan added it as it is).
+    pub tmdb_id: Option<i64>,
     pub imdb_id: Option<String>,
     pub title: String,
     pub year: Option<i64>,

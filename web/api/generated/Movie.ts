@@ -2,4 +2,8 @@
 import type { MediaFile } from "./MediaFile";
 import type { MovieStatus } from "./MovieStatus";
 
-export type Movie = { id: number, tmdb_id: number, imdb_id: string | null, title: string, year: number | null, overview: string, poster_url: string | null, backdrop_url: string | null, monitored: boolean, quality_profile_id: number, root_folder_id: number, path: string, status: MovieStatus, file: MediaFile | null, added_at: string, genres: Array<string>, language: string | null, certification: string | null, };
+export type Movie = { id: number, 
+/**
+ * None: a video on disk that isn't on TMDB (Blofish's scan added it as it is).
+ */
+tmdb_id: number | null, imdb_id: string | null, title: string, year: number | null, overview: string, poster_url: string | null, backdrop_url: string | null, monitored: boolean, quality_profile_id: number, root_folder_id: number, path: string, status: MovieStatus, file: MediaFile | null, added_at: string, genres: Array<string>, language: string | null, certification: string | null, };
