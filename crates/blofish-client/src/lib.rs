@@ -10,13 +10,26 @@
 //! Staying in step: [`BlofishClient::sync`] says what changed since a change number, and
 //! [`BlofishClient::watch`] rings whenever something changes (Blofish's server-sent events), so
 //! a client can sync straight away instead of polling.
+//!
+//! Acting for people: with a service key, [`BlofishClient::forward`] passes any call on to Blofish
+//! for a person ([`Acting`]), and Blofish checks what that person may do.
 
 use anyhow::{Context, anyhow, bail};
 use futures::StreamExt;
-use libfish_model::{AlbumDetail, Artist, ArtistDetail, Author, AuthorDetail, Episode, Library, Movie, Series, SeriesDetail, SyncPage};
+use libfish_model::{AlbumDetail, Artist, ArtistDetail, Author, AuthorDetail, Episode, KeyInfo, Library, Movie, Series, SeriesDetail, SyncPage};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
+
+/// The person a call is for, with a service key (see libfish_model's `acting`): their account in
+/// the app in front of Blofish.
+#[derive(Debug, Clone)]
+pub struct Acting {
+    pub id: i64,
+    pub username: String,
+    /// "admin" or "user".
+    pub role: String,
+}
 
 /// A Blofish account, as Blofish's sign-in answers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -83,6 +96,40 @@ impl BlofishClient {
     /// Whether the address and key work.
     pub async fn check(&self) -> anyhow::Result<()> {
         self.libraries().await.map(|_| ())
+    }
+
+    /// What the key is: a read key or a service key. (A Blofish from before service keys has no
+    /// `/key`: its keys only read.)
+    pub async fn key_info(&self) -> anyhow::Result<KeyInfo> {
+        let r = self.get_raw("/key").await?;
+        if r.status().as_u16() == 404 {
+            return Ok(KeyInfo { kind: "read".into(), name: String::new() });
+        }
+        r.error_for_status()?.json().await.context("unexpected answer from Blofish for /key")
+    }
+
+    /// Passes a call on to Blofish for a person (needs a service key): `path_and_query` is under
+    /// Blofish's /api. The answer comes back as it is, whatever its status, to be passed on in
+    /// turn; its body may stream (events), so there's no time limit once it has started.
+    pub async fn forward(
+        &self,
+        method: reqwest::Method,
+        path_and_query: &str,
+        acting: &Acting,
+        mut headers: reqwest::header::HeaderMap,
+        body: Vec<u8>,
+    ) -> anyhow::Result<reqwest::Response> {
+        use libfish_model::{ACTING_ROLE, ACTING_USER, ACTING_USERNAME, encode_name};
+        use reqwest::header::HeaderValue;
+        headers.insert("x-api-key", HeaderValue::from_str(&self.key)?);
+        headers.insert(ACTING_USER, HeaderValue::from(acting.id));
+        headers.insert(ACTING_USERNAME, HeaderValue::from_str(&encode_name(&acting.username))?);
+        headers.insert(ACTING_ROLE, HeaderValue::from_str(&acting.role)?);
+        let mut req = self.http.request(method, self.url(path_and_query)).headers(headers);
+        if !body.is_empty() {
+            req = req.body(body);
+        }
+        req.send().await.with_context(|| format!("can't reach Blofish at {}", self.base))
     }
 
     pub async fn libraries(&self) -> anyhow::Result<Vec<Library>> {

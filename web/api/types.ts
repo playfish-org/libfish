@@ -530,5 +530,6 @@ export type MediaRequest = Request;
 export interface ImageCacheStats { files: number; bytes: number }
 
 // ---- API keys (other apps, e.g. Playfish, reading the library) ----
-export interface ApiKey { id: number; name: string; prefix: string; username: string; created_at: string; last_used_at: string | null }
+export type ApiKeyKind = "read" | "service";  // read: reads the library; service: also acts for the people of an app in front (Playfish)
+export interface ApiKey { id: number; name: string; prefix: string; username: string; kind: ApiKeyKind; created_at: string; last_used_at: string | null }
 export interface CreatedApiKey extends ApiKey { key: string }  // the key itself, shown this once

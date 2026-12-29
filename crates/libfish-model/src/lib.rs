@@ -12,6 +12,7 @@
 //! Fields that hold a fixed set of words but come from the database as text stay `String`
 //! here, and are typed for TypeScript with `#[ts(as = ..)]` or `#[ts(type = ..)]`.
 
+mod acting;
 mod books;
 mod changes;
 mod libraries;
@@ -19,6 +20,7 @@ mod music;
 mod quality;
 mod video;
 
+pub use acting::*;
 pub use books::*;
 pub use changes::*;
 pub use libraries::*;
