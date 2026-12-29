@@ -6,7 +6,7 @@
 
 [workspace]
 resolver = "2"
-members = ["crates/libfish-model", "crates/libfish-images", "crates/blofish-client"]
+members = ["crates/libfish-model", "crates/libfish-images", "crates/libfish-scan", "crates/blofish-client"]
 
 [workspace.package]
 version = "0.1.0"

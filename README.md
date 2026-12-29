@@ -11,6 +11,7 @@ Playfish plays it. Each includes Libfish as a git submodule at `libfish/`.
 | `crates/libfish-model` | The library's data model (films, series, episodes, music, books, libraries) as Blofish's API serves it. With `--features ts` it writes the TypeScript types in `web/api/generated` |
 | `crates/blofish-client` | Playfish's client for Blofish's API: the library, pictures and the change feed, with an API key |
 | `crates/libfish-images` | The picture cache: fetches from known image hosts, resizes and keeps pictures on disk |
+| `crates/libfish-scan` | What a library scan reads from the media folders, without a database: video files (no samples or extras), names to titles, years and episode numbers, release names and qualities, TMDB matches and age ratings, music folder layouts and tags, and a frame from a video as its picture. Blofish's scan and Playfish's own use it |
 | `android/` | The TV shell both Android TV apps are made from (`tvshell`: the web app full screen, its address, the remote's Back, updates from GitHub) and their release script |
 | `deploy/unraid/` | Deploying an app to an Unraid server: send the sources, build there, recreate containers from their templates ([README](deploy/unraid/README.md)) |
 | `web/` | Web pieces both web apps use (TypeScript and React source, the npm package `@libfish/web`): UI components (the About dialog among them), the TV remote's navigation and TV layout (`lib/remote.ts`, `remote.css`), the shared stylesheet, formatting, list filters and sorting, and Blofish's API types |
