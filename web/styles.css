@@ -48,8 +48,10 @@
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
+/* Light colours when the device asks for them, but not in the TV layout: it's drawn dark (its menu and
+   dialogs have dark backgrounds of their own), and a TV's system setting would make its text dark too. */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not(.tv) {
     color-scheme: light;
     --bg: #eef3f5;
     --bg-glow: #ddebef;

@@ -79,10 +79,28 @@ interface GitHubRelease {
  * download and install it (the app looks again itself, in its own repository only). Null outside
  * the app.
  */
-export async function newerTvApp(o: { tv: TvBridge | null; repo: string; tag: string; name: string }): Promise<UpdateOffer | null> {
+export async function newerTvApp(o: { tv: TvBridge | null; repo: string; tag: string; name: string; fresh?: boolean }): Promise<UpdateOffer | null> {
   const tv = o.tv;
   const have = tv?.appVersion?.();
   if (!tv || !have) return null;
+  // (GitHub is asked at most every half hour, unless About asks: `fresh`.)
+  if (!o.fresh && tvLook && Date.now() - tvLook.at < GITHUB_AGAIN_MS) return tvLook.found;
+  let found: UpdateOffer | null = null;
+  try {
+    found = await askGitHub(tv, have, o);
+  } catch (e) {
+    // (About says why; the look in the background goes on to the server's build.)
+    if (o.fresh) throw e;
+  }
+  tvLook = { at: Date.now(), found };
+  return found;
+}
+
+/** GitHub's newest TV app release, when it was last asked. */
+let tvLook: { at: number; found: UpdateOffer | null } | null = null;
+const GITHUB_AGAIN_MS = 30 * 60_000;
+
+async function askGitHub(tv: TvBridge, have: string, o: { repo: string; tag: string; name: string }): Promise<UpdateOffer | null> {
   const r = await fetch(`https://api.github.com/repos/${o.repo}/releases?per_page=30`, { headers: { Accept: "application/vnd.github+json" } });
   if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
   let best: { version: string; notes: string; code: number } | null = null;
@@ -111,7 +129,10 @@ export function statusOf(q: { isLoading: boolean; error: unknown; data: UpdateOf
 }
 
 const SKIPPED = "fish.update.skipped";
-const AGAIN_MS = 30 * 60_000;
+/** Looks at most this often (coming back to the front again and again asks once)… */
+const AGAIN_MS = 60_000;
+/** …and this often while the app stays on the screen (a TV left on finds a deploy). */
+const EVERY_MS = 10 * 60_000;
 /** When it last looked, and what it found (kept while the page is: the app's frame comes and goes). */
 let lastLook = 0;
 let lastFound: UpdateOffer | null = null;
@@ -124,8 +145,9 @@ export function sawUpdate(offer: UpdateOffer | null | undefined) {
 }
 
 /**
- * Looking for updates when the app starts and when it comes back to the front (at most every half
- * hour), in the background: the app carries on loading and running meanwhile. An update found is
+ * Looking for updates when the app starts, when it comes back to the front, and every ten minutes
+ * while it's on the screen (at most once a minute; the TV app's own releases on GitHub at most
+ * every half hour), in the background: the app carries on loading and running meanwhile. An update found is
  * `offer`, for the start-up popup, unless it's one declined there before (`decline`: not offered
  * at start-up again, though About still shows it; closing the popup any way declines) or `paused` (e.g. while a video plays: it
  * waits). Failures say nothing: About shows them.
@@ -160,10 +182,14 @@ export function useLaunchUpdate(find: () => Promise<UpdateOffer | null>, paused 
     const first = window.setTimeout(look, 1500);
     const onShow = () => document.visibilityState === "visible" && look();
     document.addEventListener("visibilitychange", onShow);
+    window.addEventListener("focus", onShow);
+    const every = window.setInterval(onShow, EVERY_MS);
     return () => {
       live = false;
       window.clearTimeout(first);
+      window.clearInterval(every);
       document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("focus", onShow);
     };
   }, []);
   const offer = found && !paused && !skipped.includes(found.id) && !seen.has(found.id) ? found : null;
