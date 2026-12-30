@@ -36,7 +36,6 @@ export type { Album, AlbumDetail, AlbumStatus, Artist, ArtistDetail, Author, Aut
 export type Role = "admin" | "user";
 export interface User {
   id: number; username: string; role: Role; created_at: string;
-  plex_username?: string | null;     // the Plex account they sign in with (users list only)
 }
 
 /** A user as Settings → Users lists them. */
@@ -55,10 +54,9 @@ export interface Settings {
   torrent_api_key: string;
   plex_url: string;                  // "" = disabled
   plex_token: string;
-  plex_sign_in: boolean;
   audiobookshelf_url: string;        // "" = off; rescanned after book imports
-  audiobookshelf_token: string;             // anyone who owns or shares the Plex server can sign in with Plex
-  readonly plex_client_id?: string;  // how Blofish names itself to plex.tv
+  audiobookshelf_token: string;
+  playfish_url: string;              // where people open Playfish ("" = not set): Blofish's own page links there
   flaresolverr_url: string;           // FlareSolverr for sites behind Cloudflare/DDoS-Guard; "" = off
   region: string;                    // ISO 3166-1 country for age ratings, release dates and streaming, e.g. "US"
   import_mode: "hardlink" | "copy" | "move";
@@ -435,9 +433,10 @@ export interface Page<T> { items: T[]; total: number; page: number; page_size: n
 
 // ---- Request / response shapes from the endpoint tables ----
 
-export interface AuthStatus { setup_required: boolean; user: User | null; plex_sign_in?: boolean; uncached_image_kinds?: LibraryKind[] }
-export interface PlexSignIn { id: string; auth_url: string }
-export type PlexSignInResult = { status: "pending" } | { status: "ok"; user: User };
+export interface AuthStatus {
+  setup_required: boolean; user: User | null; uncached_image_kinds?: LibraryKind[];
+  playfish_url?: string | null;      // signed in: where people open Playfish, if it's set
+}
 export interface Credentials { username: string; password: string }
 export interface NewUser { username: string; password: string; role: Role; auto_approve?: boolean }
 export interface UserUpdate { password?: string; role?: Role; auto_approve?: boolean }

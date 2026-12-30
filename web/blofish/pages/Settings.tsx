@@ -9,7 +9,7 @@ import { useParams } from "react-router";
 import { Link, Navigate, useNavigate } from "../lib/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
-import type { ApiKey, ApiKeyKind, ColonReplacement, CreatedApiKey, LibraryKind, MultiEpisodeStyle, Quality, QualityProfile, Role, Settings, TestResult, TestTarget, UserItem } from "@libfish/web/api/types";
+import type { ColonReplacement, LibraryKind, MultiEpisodeStyle, Quality, QualityProfile, Role, Settings, TestResult, TestTarget, UserItem } from "@libfish/web/api/types";
 import { Icons } from "@libfish/web/components/icons";
 import { Badge, Button, Checkbox, ConfirmDialog, EmptyState, Field, Modal, PageHeader, QueryView, Tabs, Toggle } from "@libfish/web/components/ui";
 import { AUTH_KEY, useAuth } from "../lib/auth";
@@ -20,6 +20,7 @@ import { useToast } from "../lib/toast";
 import { TestResultNote } from "./Indexers";
 import { LibrariesTab } from "./Libraries";
 import { StorageTab } from "./Storage";
+import { ApiKeysPanel } from "../components/ApiKeys";
 
 const TABS = [
   { key: "general", label: "General" },
@@ -180,6 +181,15 @@ function GeneralTab() {
             {form.testTarget === "tmdb" && <TestResultNote result={form.testResult} />}
           </section>
           <section className="panel">
+            <h3>Playfish</h3>
+            <p className="muted small">People use Blofish through Playfish. Blofish's own page sends them there.</p>
+            <div className="form-grid">
+              <Field label="Playfish's address" wide hint="Where people open Playfish, e.g. http://nas:7980">
+                <input value={s.playfish_url ?? ""} onChange={(e) => form.set("playfish_url", e.target.value)} inputMode="url" placeholder="http://nas:7980" />
+              </Field>
+            </div>
+          </section>
+          <section className="panel">
             <h3>Cloudflare bot checks</h3>
             <p className="muted small">
               Some sites hide behind Cloudflare's or DDoS-Guard's bot check. Blofish can get past it with{" "}
@@ -306,15 +316,6 @@ function PlexTab() {
             <div className="inline-actions">
               <TestButton form={form} target="audiobookshelf" />
             </div>
-          </section>
-          <section className="panel">
-            <h3>Sign in with Plex</h3>
-            <p className="muted small">
-              Anyone who owns this Plex server or has it shared with them can sign in with their Plex account. Their Blofish account is made the first time they do, with the User role. Your own Plex account
-              (the server's owner) signs in to your admin account.
-            </p>
-            <Toggle checked={s.plex_sign_in} onChange={(v) => form.set("plex_sign_in", v)} label="Allow signing in with Plex" />
-            {s.plex_sign_in && (!s.plex_url || !s.plex_token) && <p className="form-error">Needs the Plex URL and token above.</p>}
           </section>
         </>
       )}
@@ -1024,11 +1025,6 @@ function UsersPanel() {
                           {u.username}
                         </Link>
                         {u.id === me.id && <span className="muted small">(you)</span>}
-                        {u.plex_username && (
-                          <Badge tone="warn" title={`Signs in with the Plex account ${u.plex_username}`}>
-                            Plex
-                          </Badge>
-                        )}
                         {typeof u.playfish_id === "number" && (
                           <Badge tone="info" title="Playfish's account of the same person: Playfish requests and downloads for them">
                             Playfish
@@ -1088,145 +1084,6 @@ function UsersPanel() {
         />
       )}
     </section>
-  );
-}
-
-/** Keys for other apps (Playfish): to read the library with, or to act for their people. */
-function ApiKeysPanel() {
-  const q = useQuery({ queryKey: ["api-keys"], queryFn: api.keys.list });
-  const [creating, setCreating] = useState(false);
-  const [revoking, setRevoking] = useState<ApiKey | null>(null);
-  const remove = useApiMutation((id: number) => api.keys.remove(id), {
-    invalidate: [["api-keys"]],
-    success: "Key revoked",
-    onSuccess: () => setRevoking(null),
-  });
-  return (
-    <section className="panel">
-      <div className="panel-head">
-        <h3>API keys</h3>
-        <Button variant="primary" size="sm" icon={Icons.plus} onClick={() => setCreating(true)}>
-          New key
-        </Button>
-      </div>
-      <p className="muted small">
-        For other apps, such as a media player. A read key can only read the library: titles, episodes, music, books, pictures and the change feed. It
-        can't change anything, search indexers or see settings. A service key also lets Playfish act for the people signed in to it: each Playfish account
-        gets a Blofish user (the one with the same username, or a new one), and may do what its role in Playfish allows.
-      </p>
-      <QueryView query={q}>
-        {(keys) =>
-          keys.length === 0 ? (
-            <p className="muted small">No keys yet.</p>
-          ) : (
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Key</th>
-                    <th>Kind</th>
-                    <th className="hide-sm">Made by</th>
-                    <th className="hide-sm">Created</th>
-                    <th>Last used</th>
-                    <th className="col-actions" aria-label="Actions" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {keys.map((k) => (
-                    <tr key={k.id}>
-                      <td className="strong">{k.name}</td>
-                      <td>
-                        <code>{k.prefix}…</code>
-                      </td>
-                      <td>{k.kind === "service" ? <Badge tone="accent">service</Badge> : <Badge>read</Badge>}</td>
-                      <td className="hide-sm">{k.username}</td>
-                      <td className="hide-sm">{formatDate(k.created_at)}</td>
-                      <td>{k.last_used_at ? formatRelative(k.last_used_at) : <span className="muted">never</span>}</td>
-                      <td className="col-actions">
-                        <button className="icon-btn" title="Revoke" onClick={() => setRevoking(k)}>
-                          {Icons.trash}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        }
-      </QueryView>
-      {creating && <NewKeyDialog onClose={() => setCreating(false)} />}
-      {revoking && (
-        <ConfirmDialog
-          title={`Revoke “${revoking.name}”?`}
-          message="Apps using this key stop getting in at once."
-          confirmLabel="Revoke"
-          loading={remove.isPending}
-          onConfirm={() => remove.mutate(revoking.id)}
-          onClose={() => setRevoking(null)}
-        />
-      )}
-    </section>
-  );
-}
-
-function NewKeyDialog({ onClose }: { onClose: () => void }) {
-  const [name, setName] = useState("Playfish");
-  const [kind, setKind] = useState<ApiKeyKind>("service");
-  const [made, setMade] = useState<CreatedApiKey | null>(null);
-  const [copied, setCopied] = useState(false);
-  const create = useApiMutation((n: string) => api.keys.create(n, kind), { invalidate: [["api-keys"]], onSuccess: setMade });
-  const copy = () => {
-    if (!made) return;
-    void navigator.clipboard?.writeText(made.key).then(() => setCopied(true));
-  };
-  if (made) {
-    return (
-      <Modal title={`Key for ${made.name}`} onClose={onClose} footer={<Button variant="primary" onClick={onClose}>Done</Button>}>
-        <p>Copy it now: it isn't shown again. If it's lost, revoke it and make another.</p>
-        <div className="input-row">
-          <input readOnly value={made.key} onFocus={(e) => e.target.select()} spellCheck={false} className="mono" />
-          <Button onClick={copy} icon={copied ? Icons.check : undefined}>
-            {copied ? "Copied" : "Copy"}
-          </Button>
-        </div>
-        <p className="muted small">
-          Apps send it in an <code>X-Api-Key</code> header (or <code>Authorization: Bearer …</code>).
-        </p>
-      </Modal>
-    );
-  }
-  return (
-    <Modal
-      title="New API key"
-      onClose={onClose}
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={create.isPending} disabled={!name.trim()} onClick={() => create.mutate(name.trim())}>
-            Create key
-          </Button>
-        </>
-      }
-    >
-      <Field label="Name" hint="Which app will use it">
-        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && name.trim() && create.mutate(name.trim())} />
-      </Field>
-      <Field
-        label="Kind"
-        hint={
-          kind === "service"
-            ? "For Playfish: reads the library, and acts for Playfish's people (requests, downloads, admin pages). Keep it as safe as an admin password."
-            : "Only reads the library and its pictures."
-        }
-      >
-        <select value={kind} onChange={(e) => setKind(e.target.value as ApiKeyKind)}>
-          <option value="service">Service key (Playfish)</option>
-          <option value="read">Read key</option>
-        </select>
-      </Field>
-    </Modal>
   );
 }
 

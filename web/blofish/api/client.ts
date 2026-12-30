@@ -86,8 +86,6 @@ export const api = {
     setup: (c: T.Credentials) => post<T.User>("/auth/setup", c),
     login: (c: T.Credentials) => post<T.User>("/auth/login", c),
     logout: () => post<void>("/auth/logout"),
-    plexStart: () => post<T.PlexSignIn>("/auth/plex/start"),
-    plexFinish: (id: string) => post<T.PlexSignInResult>("/auth/plex/finish", { id }),
   },
   users: {
     list: () => get<T.UserItem[]>("/users"),
