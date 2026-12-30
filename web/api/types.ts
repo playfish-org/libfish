@@ -120,6 +120,7 @@ export interface Duplicate {
   videos: number;
   quality: string | null;            // read from the largest video's name
   better: boolean;                   // higher quality than the copy the library keeps
+  identical: boolean;                // the same file as the library's, byte for byte (videos not on TMDB)
   kept: { id: number; title: string; path: string; file_path: string | null; size: number | null; quality: string | null; file_name: string | null };
 }
 export interface KeepOutcome { title: string; file: string; quality: string }

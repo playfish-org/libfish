@@ -53,7 +53,8 @@ function groupsOf(list: Duplicate[]): Group[] {
       if (!r || !keptRes || r === keptRes || g.kept.size == null) return false;
       return r > keptRes ? e.size < g.kept.size : g.kept.size < e.size;
     });
-    if (g.extras.some((e) => e.better)) g.note = { text: `${g.extras.length > 1 ? "An extra" : "Extra"} copy is higher quality`, tone: "good" };
+    if (g.extras.every((e) => e.identical)) g.note = { text: g.extras.length > 1 ? "Identical files" : "The same file twice", tone: "good" };
+    else if (g.extras.some((e) => e.better)) g.note = { text: `${g.extras.length > 1 ? "An extra" : "Extra"} copy is higher quality`, tone: "good" };
     else if (odd) {
       const sharper = Math.max(resolution(odd.quality), keptRes);
       g.note = { text: `Check: the ${sharper}p copy is the smaller file`, tone: "warn" };
@@ -63,8 +64,12 @@ function groupsOf(list: Duplicate[]): Group[] {
 }
 
 const LIB = "library";
-/** Copies start as Keep when they might be the one worth keeping; otherwise extras start as Delete. */
-const defaultKeep = (g: Group, id: string) => id === LIB || (g.note !== null && (g.note.tone === "warn" || !!g.extras.find((e) => e.path === id)?.better));
+/** Copies start as Keep when they might be the one worth keeping; otherwise extras start as Delete
+ *  (identical ones always: there's nothing to choose between). */
+const defaultKeep = (g: Group, id: string) => {
+  const extra = g.extras.find((e) => e.path === id);
+  return id === LIB || (!extra?.identical && g.note !== null && (g.note.tone === "warn" || !!extra?.better));
+};
 
 /**
  * Duplicate copies per title, as cards that switch between Keep and Delete. At least one copy of
@@ -119,6 +124,8 @@ export default function DuplicatesDialog({ mediaType, library, onClose }: { medi
   const swaps = groups
     .filter((g) => g.movie && !keeps(g, LIB))
     .map((g) => ({ g, extra: g.extras.filter((e) => keeps(g, e.path)).sort((a, b) => b.size - a.size)[0] }));
+  // (Identical copies stay where they are: the other one just goes.)
+  const moved = swaps.filter((s) => !s.extra.identical);
   const files = deletes.length + swaps.length;
   const bytes = deletes.reduce((n, d) => n + d.size, 0) + swaps.reduce((n, s) => n + (s.g.kept.size ?? 0), 0);
   const unknownSize = swaps.some((s) => s.g.kept.size == null);
@@ -191,10 +198,10 @@ export default function DuplicatesDialog({ mediaType, library, onClose }: { medi
           <p>
             {files} {files === 1 ? "file" : "files"} ({sizeText}) will be deleted from disk. This can't be undone.
           </p>
-          {swaps.length > 0 && (
+          {moved.length > 0 && (
             <p className="muted small">
-              {swaps.length === 1 ? "One movie switches" : `${swaps.length} movies switch`} to the extra copy: it moves into the movie's folder
-              and the copy the library had is deleted ({swaps.map((s) => s.g.title).join(", ")}).
+              {moved.length === 1 ? "One movie switches" : `${moved.length} movies switch`} to the extra copy: it moves into the movie's folder
+              and the copy the library had is deleted ({moved.map((s) => s.g.title).join(", ")}).
             </p>
           )}
         </div>
@@ -241,7 +248,7 @@ export default function DuplicatesDialog({ mediaType, library, onClose }: { medi
                   {g.extras.map((e) => (
                     <CopyCard
                       key={e.path}
-                      label="Extra copy"
+                      label={e.identical ? "Identical copy" : "Extra copy"}
                       keep={keeps(g, e.path)}
                       shake={shaking === markKey(g, e.path)}
                       onClick={() => toggle(g, e.path)}
