@@ -2357,6 +2357,12 @@ td .type-chip {
 .health-bad {
   border-color: color-mix(in srgb, var(--bad) 40%, var(--border));
 }
+/* Services: a card per service, with its details and buttons. */
+.service-card { align-items: flex-start; }
+.service-body { display: grid; gap: 6px; min-width: 0; flex: 1; }
+.service-lines { display: grid; gap: 2px; color: var(--text); overflow-wrap: anywhere; }
+.service-lines .service-bad { color: var(--bad); }
+.service-actions { flex-wrap: wrap; margin-top: 4px; }
 .task-name {
   display: flex;
   gap: 8px;

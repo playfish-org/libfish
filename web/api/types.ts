@@ -442,6 +442,18 @@ export interface NewUser { username: string; password: string; role: Role; auto_
 export interface UserUpdate { password?: string; role?: Role; auto_approve?: boolean }
 
 export type TestTarget = "torrent" | "plex" | "tmdb" | "flaresolverr" | "audiobookshelf";
+/** The torrent client's totals. */
+export interface SessionStats { torrents: number; downloading: number; seeding: number; download_rate: number; upload_rate: number; downloaded_total: number; uploaded_total: number }
+/** GET /services: Blofish and its helpers at a glance. */
+export interface Services {
+  version: string;
+  started_at: string | null;
+  torrent: { result: TestResult; stats: SessionStats | null; paused: number; download_folder: string; free_space: number | null };
+  shares: { available: boolean; error: string | null; shares: MountStatus[] };
+  flaresolverr: TestResult | null;   // null: not set up
+  plex: TestResult | null;           // null: not set up
+  tmdb: TestResult;
+}
 export type NewRootFolder = { path: string; library_id: number };
 export type ProfileInput = Omit<QualityProfile, "id" | "kind">;
 export type IndexerInput = Omit<Indexer, "id" | "last_error" | "disabled_until" | "added_at" | "last_ok_at">;

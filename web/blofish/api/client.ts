@@ -268,6 +268,12 @@ export const api = {
     create: (name: string, kind: T.ApiKeyKind) => post<T.CreatedApiKey>("/keys", { name, kind }),
     remove: (id: number) => del(`/keys/${id}`),
   },
+  services: {
+    get: () => get<T.Services>("/services"),
+    pauseAll: () => post<{ count: number }>("/services/torrents/pause-all"),
+    resumeAll: () => post<{ count: number }>("/services/torrents/resume-all"),
+    plexRefresh: () => post<{ count: number }>("/services/plex/refresh"),
+  },
   system: {
     status: () => get<T.SystemStatus>("/system/status"),
     runTask: (name: string) => post<void>(`/system/tasks/${name}/run`),

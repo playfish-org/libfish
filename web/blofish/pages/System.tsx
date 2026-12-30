@@ -2,28 +2,15 @@
 // Libfish: https://playfish.org
 // Copyright (c) 2026 Michael Mattsson <michael@playfish.org>. All rights reserved.
 //
-// The System page: server version, status, disk use and the image cache.
+// The Services page: Blofish and its helpers with their controls, scheduled tasks, the hunter and the image cache.
 
 import { Link } from "../lib/router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
-import type { TestResult } from "@libfish/web/api/types";
 import { Badge, Button, PageHeader, Progress, QueryView, Spinner } from "@libfish/web/components/ui";
 import { formatBytes, formatDateTime, formatInterval, formatRelative } from "@libfish/web/lib/format";
 import { useApiMutation } from "../lib/mutation";
-
-function Health({ name, result, to }: { name: string; result: TestResult | null; to: string }) {
-  const tone = result === null ? "neutral" : result.ok ? "good" : "bad";
-  return (
-    <Link to={to} className={`health-card health-${tone}`}>
-      <span className="health-dot" />
-      <div>
-        <div className="health-name">{name}</div>
-        <div className="muted small">{result === null ? "Not configured" : result.message}</div>
-      </div>
-    </Link>
-  );
-}
+import ServiceCards from "../components/ServiceCards";
 
 function RunButton({ name, label, running }: { name: string; label: string; running: boolean }) {
   const run = useApiMutation(() => api.system.runTask(name), { invalidate: [["system"]], success: `${label} started` });
@@ -72,17 +59,13 @@ export default function SystemPage() {
 
   return (
     <div className="page">
-      <PageHeader title="System" subtitle={q.data ? `Blofish ${q.data.version}` : undefined} />
+      <PageHeader title="Services" subtitle="Blofish and its helpers: how each is doing, and their controls" />
+      <ServiceCards />
       <QueryView query={q}>
         {(s) => {
           const max = settings.data?.hunter_max_searches_per_hour ?? 0;
           return (
             <>
-              <div className="health-grid">
-                <Health name="Torrent client" result={s.torrent} to="/settings/torrent" />
-                <Health name="TMDB" result={s.tmdb} to="/settings/general" />
-                <Health name="Plex" result={s.plex} to="/settings/plex" />
-              </div>
 
               <section className="panel">
                 <h3>Scheduled tasks</h3>
