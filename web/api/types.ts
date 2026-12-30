@@ -526,6 +526,20 @@ export interface BookProgress { files: number; books_on_disk: number; books_to_l
 export type TaskName = "rss" | "downloads" | "hunter" | "refresh_series" | "plex_sync";
 export type DiscoverTrendingType = MediaType | "all";
 export type MediaRequest = Request;
+/** A request's download, while it runs (GET /requests/downloads). */
+export interface RequestDownload {
+  media_title: string;                // "The Matrix (1999)", "Severance S02E03"
+  status: "queued" | "downloading" | "importing" | "failed";
+  progress: number;                   // 0..1
+  download_rate: number;              // bytes a second
+  eta: number | null;                 // seconds left
+  size: number; quality: string; error: string | null;
+}
+/** A request with how it's getting on: its title in the library once there, and its downloads. */
+export interface RequestProgress extends Request {
+  movie_id: number | null; series_id: number | null; artist_id: number | null;
+  downloads: RequestDownload[];
+}
 
 export interface ImageCacheStats { files: number; bytes: number }
 

@@ -15,6 +15,22 @@ export function setRouteBase(base: string) {
   routeBase = base.replace(/\/+$/, "");
 }
 
+/** What the app around the pages offers them. */
+export interface Host {
+  /** Blofish's pages for managing the library (Movies, Series, Activity…) are there to link to. */
+  libraryPages: boolean;
+  /** Where a title in the library is watched, in the app (none: it isn't). */
+  watch: ((mediaType: "movie" | "tv", id: number) => string) | null;
+}
+
+/** Blofish itself: its library pages, nowhere to watch. */
+export const host: Host = { libraryPages: true, watch: null };
+
+/** Says what the app offers (once, before the pages render). */
+export function setHost(h: Partial<Host>) {
+  Object.assign(host, h);
+}
+
 /** A path of Blofish's pages ("/movies/3") as the app has it ("/blofish/movies/3"). */
 export const at = (path: string) => (routeBase && path.startsWith("/") ? routeBase + path : path);
 

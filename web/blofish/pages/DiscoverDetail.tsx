@@ -6,7 +6,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useParams } from "react-router";
-import { Link, useNavigate } from "../lib/router";
+import { Link as AppLink } from "react-router";
+import { host, Link, useNavigate } from "../lib/router";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
 import type { DiscoverDetail, MediaType, Person, ReleaseKind, WatchProvider } from "@libfish/web/api/types";
@@ -229,7 +230,9 @@ function DetailView({ d }: { d: DiscoverDetail }) {
         ? d.seasons.some((s) => s.season > 0 && requestable(s))
         : !d.available && (!req || req.status === "declined");
   const ownPending = req && req.status === "pending" && (req.user.id === user.id || isAdmin);
-  const libPath = d.library_id !== null ? `/${d.media_type === "movie" ? "movies" : "tv"}/${d.library_id}` : null;
+  const libPath = host.libraryPages && d.library_id !== null ? `/${d.media_type === "movie" ? "movies" : "tv"}/${d.library_id}` : null;
+  // (In a player: Play, once it's there to watch.)
+  const watchPath = host.watch && d.available && d.library_id !== null ? host.watch(d.media_type, d.library_id) : null;
   const regularSeasons = d.seasons.filter((s) => s.season > 0).length;
 
   const meta: string[] = [];
@@ -269,6 +272,11 @@ function DetailView({ d }: { d: DiscoverDetail }) {
             )}
           </div>
           <div className="dd-actions">
+            {watchPath && (
+              <AppLink className="btn btn-primary" to={watchPath}>
+                {Icons.play} Play
+              </AppLink>
+            )}
             {canRequest && (
               <Button
                 variant="primary"

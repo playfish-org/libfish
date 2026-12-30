@@ -79,6 +79,8 @@ const del = (path: string, query?: Query) => request<void>("DELETE", path, undef
 export const api = {
   auth: {
     status: () => get<T.AuthStatus>("/auth/status"),
+    /** Who the calls are for (in Playfish: the Blofish user it acts as). */
+    me: () => get<T.User>("/me"),
     setup: (c: T.Credentials) => post<T.User>("/auth/setup", c),
     login: (c: T.Credentials) => post<T.User>("/auth/login", c),
     logout: () => post<void>("/auth/logout"),
@@ -155,6 +157,8 @@ export const api = {
     approve: (id: number, a: T.ApproveRequest) => post<T.MediaRequest>(`/requests/${id}/approve`, a),
     decline: (id: number) => post<T.MediaRequest>(`/requests/${id}/decline`),
     remove: (id: number) => del(`/requests/${id}`),
+    /** With the titles in the library and their downloads' progress (users: their own). */
+    downloads: (user_id?: number) => get<T.RequestProgress[]>("/requests/downloads", { user_id }),
   },
   movies: {
     list: () => get<T.Movie[]>("/movies"),
