@@ -1029,6 +1029,11 @@ function UsersPanel() {
                             Plex
                           </Badge>
                         )}
+                        {typeof u.playfish_id === "number" && (
+                          <Badge tone="info" title="Playfish's account of the same person: Playfish requests and downloads for them">
+                            Playfish
+                          </Badge>
+                        )}
                       </span>
                     </td>
                     <td>

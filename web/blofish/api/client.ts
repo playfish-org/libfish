@@ -68,7 +68,9 @@ async function request<R>(method: string, path: string, body?: unknown, query?: 
   }
   // 202/204 and other empty bodies
   if (!text) return undefined as R;
-  return JSON.parse(text) as R;
+  // Pictures Blofish serves itself ("/api/books/3/cover") are under the app's address for it.
+  if (apiBase === "/api") return JSON.parse(text) as R;
+  return JSON.parse(text, (_k, v: unknown) => (typeof v === "string" && v.startsWith("/api/") ? apiBase + v.slice(4) : v)) as R;
 }
 
 const get = <R>(path: string, query?: Query) => request<R>("GET", path, undefined, query);

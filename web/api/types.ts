@@ -43,6 +43,7 @@ export interface User {
 export interface UserItem extends User {
   auto_approve: boolean;             // their requests are approved as soon as they're made
   requests: number; pending_requests: number;
+  playfish_id: number | null;        // the Playfish account they are (Playfish acts for them)
 }
 
 export type MediaType = "movie" | "tv";
