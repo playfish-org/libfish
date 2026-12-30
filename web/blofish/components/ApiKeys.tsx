@@ -34,7 +34,8 @@ export function ApiKeysPanel() {
       <p className="muted small">
         For other apps, such as a media player. A read key can only read the library: titles, episodes, music, books, pictures and the change feed. It
         can't change anything, search indexers or see settings. A service key also lets Playfish act for the people signed in to it: each Playfish account
-        gets a Blofish user (the one with the same username, or a new one), and may do what its role in Playfish allows.
+        gets a Blofish user (the one with the same username, or a new one), and may do what its role in Playfish allows. Blofish takes a service key
+        only from Playfish's address.
       </p>
       <QueryView query={q}>
         {(keys) =>
@@ -139,7 +140,7 @@ function NewKeyDialog({ onClose }: { onClose: () => void }) {
         label="Kind"
         hint={
           kind === "service"
-            ? "For Playfish: reads the library, and acts for Playfish's people (requests, downloads, admin pages). Keep it as safe as an admin password."
+            ? "For Playfish: reads the library, and acts for Playfish's people (requests, downloads, admin pages). Works only from Playfish's address; keep it as safe as an admin password."
             : "Only reads the library and its pictures."
         }
       >

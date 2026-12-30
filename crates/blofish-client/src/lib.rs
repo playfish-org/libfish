@@ -79,7 +79,14 @@ impl BlofishClient {
             .with_context(|| format!("can't reach Blofish at {}", self.base))?;
         match r.status().as_u16() {
             401 => bail!("Blofish refused the API key (revoked?)"),
-            403 => bail!("the API key may not read {path}"),
+            403 => {
+                // (Blofish says why: a service key from somewhere other than Playfish's address, say.)
+                let why = r.json::<serde_json::Value>().await.ok().and_then(|v| v["error"].as_str().map(str::to_string));
+                match why {
+                    Some(why) if why != "admin only" => bail!("Blofish refused the API key: {why}"),
+                    _ => bail!("the API key may not read {path}"),
+                }
+            }
             _ => Ok(r),
         }
     }
