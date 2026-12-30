@@ -106,6 +106,81 @@ pub fn pick(results: &[SearchItem], g: &Guess, year_slack: i64) -> Option<i64> {
     }
 }
 
+/// A result of exactly this year whose title is ours but for a slip or two ("Avatar - 1he Way of
+/// Water" for "Avatar: The Way of Water"). Long titles only: in a short one a letter or two makes
+/// another title ("Rocky II", "Rocky III").
+pub fn pick_near(results: &[SearchItem], g: &Guess) -> Option<i64> {
+    let year = g.year?;
+    let want: Vec<char> = parser::clean_title(&g.title).chars().collect();
+    let slips = (want.len() / 12).min(2);
+    if slips == 0 {
+        return None;
+    }
+    let near = |t: &Option<String>| t.as_deref().is_some_and(|t| edits(&parser::clean_title(t).chars().collect::<Vec<_>>(), &want) <= slips);
+    let mut ids: Vec<i64> =
+        results.iter().filter(|r| tmdb::year_of(&r.release_date) == Some(year) && (near(&r.title) || near(&r.original_title))).map(|r| r.id).collect();
+    ids.dedup();
+    // (Two titles both that close: neither is clearly it.)
+    (ids.len() == 1).then(|| ids[0])
+}
+
+/// How many letters to change, add or take away to make one word into the other.
+fn edits(a: &[char], b: &[char]) -> usize {
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.iter().enumerate() {
+        let mut diag = row[0];
+        row[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let up = row[j + 1];
+            row[j + 1] = (diag + usize::from(ca != cb)).min(up + 1).min(row[j] + 1);
+            diag = up;
+        }
+    }
+    row[b.len()]
+}
+
+/// The title without words that mix letters and digits ("1he", "0f"): typos that keep TMDB's
+/// search from finding anything. None when there are none.
+fn without_slips(title: &str) -> Option<String> {
+    let slip = |w: &str| w.chars().any(|c| c.is_ascii_digit()) && w.chars().any(|c| c.is_alphabetic());
+    let words: Vec<&str> = title.split_whitespace().collect();
+    let kept: Vec<&str> = words.iter().copied().filter(|w| !slip(w)).collect();
+    (kept.len() < words.len() && !kept.is_empty()).then(|| kept.join(" "))
+}
+
+/// Our title without its first word, then without its first two ("James Bond Spectre" →
+/// "Bond Spectre", "Spectre"), with the words left out: a series' name put before the title.
+fn shorter(title: &str) -> Vec<(String, Vec<String>)> {
+    let words: Vec<&str> = title.split_whitespace().collect();
+    (1..=2.min(words.len().saturating_sub(1))).map(|n| (words[n..].join(" "), words[..n].iter().map(|w| w.to_lowercase()).collect())).collect()
+}
+
+/// A result of exactly this year titled just `title`, whose description names what was left out
+/// of it (Spectre's mentions Bond): "James Bond Spectre" is Spectre. A word left out that's too
+/// short to tell by ("The", "Mr") needn't be in it, but one must be.
+pub fn pick_shorter(results: &[SearchItem], title: &str, left_out: &[String], year: i64) -> Option<i64> {
+    let want = parser::clean_title(title);
+    let telling: Vec<&String> = left_out.iter().filter(|w| w.chars().count() >= 4).collect();
+    if want.is_empty() || telling.is_empty() {
+        return None;
+    }
+    let named = |r: &SearchItem| {
+        let about: HashSet<String> = r.overview.as_deref().unwrap_or("").to_lowercase().split(|c: char| !c.is_alphanumeric()).map(String::from).collect();
+        telling.iter().any(|w| about.contains(w.as_str()))
+    };
+    let mut ids: Vec<i64> = results
+        .iter()
+        .filter(|r| {
+            tmdb::year_of(&r.release_date) == Some(year)
+                && [&r.title, &r.original_title].iter().any(|t| t.as_deref().is_some_and(|t| parser::clean_title(t) == want))
+        })
+        .filter(|r| named(r))
+        .map(|r| r.id)
+        .collect();
+    ids.dedup();
+    (ids.len() == 1).then(|| ids[0])
+}
+
 /// Every word of `ours` is in `theirs`.
 fn extends(theirs: &str, ours: &str) -> bool {
     let words = |s: &str| s.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(String::from).collect::<HashSet<_>>();
@@ -127,11 +202,15 @@ pub async fn find_on_tmdb(tmdb: &Tmdb, g: &Guess, media_type: &str) -> anyhow::R
         let media_type = media_type.to_string();
         async move { if media_type == "movie" { tmdb.search_movie(&title, year).await } else { tmdb.search_tv(&title, year).await } }
     };
+    // (What the searches with the year found: checked last for a title with a slip in it.)
+    let mut seen = Vec::new();
     for (i, c) in candidates(g).iter().enumerate() {
-        if c.year.is_some()
-            && let Some(id) = pick(&search(c.title.clone(), c.year).await?, c, 0)
-        {
-            return Ok(Some(id));
+        if c.year.is_some() {
+            let found = search(c.title.clone(), c.year).await?;
+            if let Some(id) = pick(&found, c, 0) {
+                return Ok(Some(id));
+            }
+            seen.extend(found);
         }
         // Years in folder names are often off: festival or home-country premiere vs. TMDB's
         // release date (The Evil Dead: 1981 vs. 1983). Only for the whole title: half a title
@@ -140,6 +219,27 @@ pub async fn find_on_tmdb(tmdb: &Tmdb, g: &Guess, media_type: &str) -> anyhow::R
             && let Some(id) = pick(&search(c.title.clone(), None).await?, c, 2)
         {
             return Ok(Some(id));
+        }
+    }
+    // A typo in the name ("Avatar - 1he Way of Water"): a title of the same year that's ours but
+    // for a letter or two, among what was found, or found without the garbled words.
+    if g.year.is_some() {
+        if let Some(id) = pick_near(&seen, g) {
+            return Ok(Some(id));
+        }
+        if let Some(clean) = without_slips(&g.title)
+            && let Some(id) = pick_near(&search(clean, g.year).await?, g)
+        {
+            return Ok(Some(id));
+        }
+        // A series' name before the title ("James Bond Spectre"): the title alone, when TMDB's
+        // description names what was left out.
+        for (title, left_out) in shorter(&g.title) {
+            if let Some(year) = g.year
+                && let Some(id) = pick_shorter(&search(title.clone(), g.year).await?, &title, &left_out, year)
+            {
+                return Ok(Some(id));
+            }
         }
     }
     Ok(None)
@@ -264,6 +364,43 @@ mod tests {
         assert_eq!(pick(&res, &identify("James.Bond.Spectre 2015 1080p BluRay x264 DTS-JYK"), 0), None);
         let res = vec![item(21, "The Intouchables", "2011-11-02")];
         assert_eq!(pick(&res, &identify("Intouchables (2011)"), 0), Some(21));
+    }
+
+    #[test]
+    fn forgives_a_slip_in_a_long_title() {
+        let g = identify("Avatar - 1he Way of Water (2022) REPACK.2160p.MA.WEBRip.7000MB.DDP5.1.x264-GalaxyRG");
+        assert_eq!((g.title.as_str(), g.year), ("Avatar - 1he Way of Water", Some(2022)));
+        let res = vec![item(19995, "Avatar", "2009-12-15"), item(76600, "Avatar: The Way of Water", "2022-12-14")];
+        assert_eq!(pick(&res, &g, 0), None);
+        assert_eq!(pick_near(&res, &g), Some(76600));
+        // Only of the same year, and not for short titles.
+        assert_eq!(pick_near(&res, &identify("Avatar - 1he Way of Water (2023)")), None);
+        assert_eq!(pick_near(&[item(1, "Rocky II", "1979-06-15")], &identify("Rocky III (1979)")), None);
+        // Nor when two titles are that close.
+        let two = vec![item(1, "The Longest Way Home", "2001-01-01"), item(2, "The Longest Way Hone", "2001-01-01")];
+        assert_eq!(pick_near(&two, &identify("The Longest Way Hoke (2001)")), None);
+        assert_eq!(without_slips("Avatar - 1he Way of Water").as_deref(), Some("Avatar - Way of Water"));
+        assert_eq!(without_slips("Blade Runner 2049"), None);
+        assert_eq!(edits(&['a', 'b', 'c'], &['a', 'x', 'c', 'd']), 2);
+    }
+
+    #[test]
+    fn finds_a_title_after_its_series_name() {
+        let g = identify("James.Bond.Spectre 2015 1080p BluRay x264 DTS-JYK");
+        let s = shorter(&g.title);
+        assert_eq!(s[0], ("Bond Spectre".to_string(), vec!["james".to_string()]));
+        assert_eq!(s[1], ("Spectre".to_string(), vec!["james".to_string(), "bond".to_string()]));
+        let film = |overview: &str| -> SearchItem {
+            serde_json::from_value(serde_json::json!({ "id": 206647, "title": "Spectre", "release_date": "2015-10-26", "overview": overview })).unwrap()
+        };
+        let bond = film("A cryptic message from Bond's past sends him on a trail to uncover a sinister organisation.");
+        assert_eq!(pick_shorter(std::slice::from_ref(&bond), "Spectre", &s[1].1, 2015), Some(206647));
+        // Not when the description doesn't name it, or the year is off.
+        assert_eq!(pick_shorter(&[film("A ghost story.")], "Spectre", &s[1].1, 2015), None);
+        assert_eq!(pick_shorter(std::slice::from_ref(&bond), "Spectre", &s[1].1, 2016), None);
+        // A short word left out tells nothing.
+        assert_eq!(pick_shorter(&[film("The Spectre.")], "Spectre", &["the".to_string()], 2015), None);
+        assert!(shorter("Heat").is_empty());
     }
 
     #[test]
