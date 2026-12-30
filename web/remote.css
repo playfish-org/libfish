@@ -14,7 +14,7 @@
    these easy to override.) Cards: shelves clip anything outside a card, so the focus is a ring on
    the poster itself. Switches, checkboxes and choices: the whole row lights up. */
 
-html.tv { font-size: clamp(15px, 0.6vw + 10px, 22px); --tv-rail: 84px; --tv-sidebar: clamp(260px, 22vw, 340px); }
+html.tv { --tv-rail: 84px; --tv-sidebar: clamp(260px, 22vw, 340px); }
 html.tv body { cursor: none; }
 html.tv .sidebar {
   width: var(--tv-rail); overflow: hidden; border-right: 0; background: rgb(10 14 19 / 0.9);
@@ -31,14 +31,13 @@ html.tv .sidebar:focus-within .nav-link > span, html.tv .sidebar:focus-within .n
 html.tv .content { margin-left: var(--tv-rail); }
 html.tv .sidebar:not(:focus-within) .nav-title { height: 0; padding: 0; }
 html.tv .sidebar:not(:focus-within) .nav-section { margin-top: 6px; }
-html.tv .nav-link { padding: 0.5em 0.8em; font-size: 1.05rem; }
+html.tv .nav-link { padding: 0.5em 0.8em; }
 html.tv .page { padding: 1.6rem 2.2rem 3rem; max-width: none; }
 html.tv .poster-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(120px, 11vw, 200px), 1fr)); gap: 1.3rem; }
 html.tv .shelf .shelf-track { padding: 22px 26px 26px; scroll-padding: 40px; margin: 0 -26px; }
 html.tv .media-card { width: auto; }
 html.tv .shelf .media-card { width: clamp(120px, 11vw, 200px); flex: none; }
 html.tv .shelf-arrows { display: none; }
-html.tv .btn { padding: 12px 20px; font-size: 1rem; }
 html.remote :focus { outline: none; }
 html.remote :is(a, button, input, select, textarea, label, [tabindex]) { scroll-margin: 48px 32px; }
 html.remote :where(.btn, .icon-btn, button, .nav-link) { transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
@@ -62,8 +61,6 @@ html.remote .media-card:focus { transform: scale(1.07); z-index: 2; box-shadow: 
 html.remote .media-card:focus .poster { box-shadow: 0 0 0 3px rgb(255 255 255 / 0.92), 0 16px 36px rgb(0 0 0 / 0.7); }
 html.remote .media-card:focus .media-card-title { color: #fff; }
 html.remote .shelf-track { padding-top: 22px; padding-bottom: 22px; padding-left: 20px; padding-right: 20px; }
-html.tv .panel { padding: 24px 28px; margin-bottom: 22px; }
-html.tv .panel > .btn { margin-top: 24px; }
 html.motion .remote-press { transform: scale(0.95) !important; transition-duration: 0.08s !important; }
 html.motion .media-card.remote-press { transform: scale(1.0) !important; }
 /* The menu's foot (Blofish: the avatar, About and Sign out): only the avatar while the menu is a

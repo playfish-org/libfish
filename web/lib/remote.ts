@@ -8,12 +8,12 @@
  * TVs: the remote, and the TV layout ("10-foot UI").
  *
  * The remote: arrow keys move the focus to the nearest thing in that direction (spatial
- * navigation), OK activates it, Back goes back. Always on in a TV's browser (and the apps'
- * Android TV apps, which say "PlayfishTV" or "BlofishTV"), whatever the layout, so the layout can
- * always be turned back on from the remote; also on wherever the TV layout is.
+ * navigation), OK activates it, Back goes back. On in a TV's browser and the apps' Android TV apps
+ * (which say "PlayfishTV" or "BlofishTV").
  *
- * The TV layout: bigger, for across the room. On by itself on TVs; an app can let it be turned on
- * or off (setTvMode, kept in this browser).
+ * The TV layout: the menu a strip of icons that opens over the page, TV-style pages (an app's own,
+ * by tvLayout) and room for the remote's focus. On TVs, always; nowhere else. (It used to be bigger
+ * too, and a setting: too big on a TV, and a computer has no use for it.)
  *
  * Both apps share the frame this knows (a .sidebar menu with .nav-link entries, the page in
  * .content, dialogs in .modal-backdrop, list menus in .lv-menu); what only one app has (Playfish's
@@ -24,8 +24,6 @@ import { glide, gliding, reveal } from "./motion";
 
 /** What an app tells the remote about itself (selectors for what only it has). */
 export interface RemoteOptions {
-  /** localStorage key for the TV layout setting ("playfish.tv"). */
-  key: string;
   /** The Android TV app's bridge on window ("PlayfishTV"). */
   bridge: string;
   /** More open menus that close on Escape and keep the focus while open (".pf-menu"). */
@@ -47,7 +45,7 @@ export interface RemoteOptions {
 // (Kept on the page, not in this module: a development server may load this module twice, once
 // for the app and once for another libfish module, and both must see the app's settings.)
 const shared = globalThis as unknown as { fishRemote?: RemoteOptions };
-const DEFAULTS: RemoteOptions = { key: "fish.tv", bridge: "FishTV" };
+const DEFAULTS: RemoteOptions = { bridge: "FishTV" };
 const opts = () => shared.fishRemote ?? DEFAULTS;
 
 /** Sets the remote up for this app (before startTv or anything else here). */
@@ -59,20 +57,10 @@ export function configureRemote(o: RemoteOptions) {
 const NONE = ":not(*)";
 const sel = (s: string | undefined) => s || NONE;
 
-const KEY = () => opts().key;
-
 const looksLikeTv = () => /PlayfishTV|BlofishTV|Android TV|GoogleTV|AFT[A-Z]|BRAVIA|SMART-TV|SmartTV|Tizen|Web0S|webOS|HbbTV|CrKey/i.test(navigator.userAgent);
 
-export function tvMode(): boolean {
-  const saved = localStorage.getItem(KEY());
-  return saved === null ? looksLikeTv() : saved === "on";
-}
-
-export function setTvMode(on: boolean | null) {
-  if (on === null) localStorage.removeItem(KEY());
-  else localStorage.setItem(KEY(), on ? "on" : "off");
-  window.location.reload();
-}
+/** Whether this is a TV (and so has the TV layout and the remote). */
+export const tvMode = looksLikeTv;
 
 /** Running inside the app's Android TV app (which offers a few things of its own). */
 export const androidTvApp = () => typeof (window as unknown as Record<string, unknown>)[opts().bridge] !== "undefined";
@@ -381,9 +369,9 @@ function openCardMenu(card: HTMLElement) {
 
 /** Sets this page up: the TV layout (class "tv" on <html>) and the remote (class "remote"). */
 export function startTv() {
-  const layout = tvMode();
-  if (layout) document.documentElement.classList.add("tv");
-  if (layout || looksLikeTv()) startRemote();
+  if (!tvMode()) return;
+  document.documentElement.classList.add("tv");
+  startRemote();
 }
 
 /** The remote's keys, and a focus that can be seen from across the room. */
