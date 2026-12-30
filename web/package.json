@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Web pieces Blofish and Playfish share: UI components, styles, formatting, list filters and Blofish's API types (TypeScript source, compiled by each app's Vite build).",
+  "description": "Web pieces Blofish and Playfish share: UI components, styles, formatting, list filters, Blofish's API types and Blofish's pages (TypeScript source, compiled by each app's Vite build).",
   "peerDependencies": {
     "@tanstack/react-query": "^5",
     "react": "^19",

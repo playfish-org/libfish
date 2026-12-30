@@ -15,6 +15,7 @@ Playfish plays it. Each includes Libfish as a git submodule at `libfish/`.
 | `android/` | The TV shell both Android TV apps are made from (`tvshell`: the web app full screen, its address, the remote's Back, updates from GitHub) and their release script |
 | `deploy/unraid/` | Deploying an app to an Unraid server: send the sources, build there, recreate containers from their templates ([README](deploy/unraid/README.md)) |
 | `web/` | Web pieces both web apps use (TypeScript and React source, the npm package `@libfish/web`): UI components (the About dialog among them), the TV remote's navigation and TV layout (`lib/remote.ts`, `remote.css`), the shared stylesheet, formatting, list filters and sorting, and Blofish's API types |
+| `web/blofish/` | Blofish's pages (Discover, requests, the library's management, activity, torrents, indexers, settings, system) with their API client, so Playfish can show them too. Blofish's own web app is only the shell around them (sign-in, the menu, About). An app says where Blofish's API is (`setApiBase` in `api/client.ts`: Blofish `/api`, Playfish `/api/blofish`) and where the pages sit (`setRouteBase` in `lib/router.tsx`); the pages link with that file's `Link`, `Navigate` and `useNavigate` |
 
 ## Using it from an app
 
