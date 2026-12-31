@@ -246,8 +246,8 @@ function FilterMenu<T>({ view, close }: { view: ListView<T>; close: () => void }
 
 const arrow = (desc: boolean) => (desc ? "↓" : "↑");
 
-/** The filter menu, the sort menu, the count, and a chip per active field filter. */
-export function ListControls<T>({ view, noun }: { view: ListView<T>; noun: [string, string] }) {
+/** The filter menu, the sort menu, the count, the page's own options (`children`), and a chip per active field filter. */
+export function ListControls<T>({ view, noun, children }: { view: ListView<T>; noun: [string, string]; children?: ReactNode }) {
   const { config, state } = view;
   const quickLabel = config.quick.find((q) => q.key === state.quick)?.label ?? "All";
   const sortLabel = state.sort === RANDOM ? "Randomly" : (config.sorts.find((s) => s.key === state.sort)?.label ?? "");
@@ -288,6 +288,7 @@ export function ListControls<T>({ view, noun }: { view: ListView<T>; noun: [stri
       <span className="lv-total" title={view.filtered ? `${n} of ${view.items.length}` : undefined}>
         {n.toLocaleString()} {n === 1 ? noun[0] : noun[1]}
       </span>
+      {children}
       {Object.entries(state.filters).map(([k, v]) => {
         const f = config.fields.find((x) => x.key === k);
         if (!f) return null;

@@ -13,6 +13,8 @@ import type { ArtistDetail } from "./generated/ArtistDetail";
 import type { Author } from "./generated/Author";
 import type { AuthorDetail } from "./generated/AuthorDetail";
 import type { Book } from "./generated/Book";
+import type { BookEntry } from "./generated/BookEntry";
+import type { BookFile } from "./generated/BookFile";
 import type { BookStatus } from "./generated/BookStatus";
 import type { Episode } from "./generated/Episode";
 import type { Library } from "./generated/Library";
@@ -29,7 +31,7 @@ import type { SeasonGroup } from "./generated/SeasonGroup";
 import type { Series } from "./generated/Series";
 import type { SeriesDetail } from "./generated/SeriesDetail";
 import type { Track } from "./generated/Track";
-export type { Album, AlbumDetail, AlbumStatus, Artist, ArtistDetail, Author, AuthorDetail, Book, BookStatus, Episode, Library, LibraryKind, LibraryRule, ListFacts, MediaFile, Movie, MovieStatus, Quality, QualityKind, RootFolder, SeasonGroup, Series, SeriesDetail, Track };
+export type { Album, AlbumDetail, AlbumStatus, Artist, ArtistDetail, Author, AuthorDetail, Book, BookEntry, BookFile, BookStatus, Episode, Library, LibraryKind, LibraryRule, ListFacts, MediaFile, Movie, MovieStatus, Quality, QualityKind, RootFolder, SeasonGroup, Series, SeriesDetail, Track };
 
 // Types mirrored verbatim from docs/API.md (v1 contract). Keep in sync with that file.
 
@@ -100,14 +102,15 @@ export interface Settings {
   image_cache_kinds: LibraryKind[];  // kinds whose pictures go through the server's image cache          // an ebook, or an audiobook that is one file, e.g. "{Book Title} - {Author Name}"
 }
 
-/** GET …/rename: what renaming one movie or series to the naming formats would do. */
+/** GET …/rename: what renaming one movie, series, artist or audiobook author to the naming formats would do. */
 export interface RenamePlan {
   media_type: LibraryKind;
   id: number;
   title: string;
   path: string;                      // folder now
   new_path: string;                  // folder after (same when it stays)
-  files: { from: string; to: string }[]; // absolute paths; files that only move with their folder aren't listed
+  files: { from: string; to: string; folder?: boolean }[]; // absolute paths; files that only move with their folder aren't listed; folder: moves with all in it
+  removals?: { path: string; why: string }[]; // audiobooks: extra copies of a book, deleted with the rename
   problems: string[];                // why something won't be renamed (name taken, folder shared)
 }
 /** GET /api/library/duplicates: another copy of something in the library, found by the last scan. */

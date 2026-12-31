@@ -218,6 +218,8 @@ export const api = {
     update: (id: number, u: { monitored?: boolean; quality_profile_id?: number; monitor_new?: "all" | "none" }) => put<T.Author>(`/authors/${id}`, u),
     remove: (id: number) => del(`/authors/${id}`),
     refresh: (id: number) => post<T.AuthorDetail>(`/authors/${id}/refresh`),
+    renamePreview: (id: number) => get<T.RenamePlan>(`/authors/${id}/rename`),
+    rename: (id: number) => post<T.RenameOutcome>(`/authors/${id}/rename`),
   },
   books: {
     get: (id: number) => get<T.BookDetail>(`/books/${id}`),

@@ -48,6 +48,8 @@ mod typescript {
         ArtistDetail::export_all(&cfg).unwrap();
         AlbumDetail::export_all(&cfg).unwrap();
         AuthorDetail::export_all(&cfg).unwrap();
+        BookEntry::export_all(&cfg).unwrap();
+        BookFile::export_all(&cfg).unwrap();
         SyncPage::export_all(&cfg).unwrap();
     }
 }

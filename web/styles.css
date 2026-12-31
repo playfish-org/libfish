@@ -3480,6 +3480,14 @@ input.mono {
 .rename-problem {
   color: var(--warn);
 }
+/* An extra copy deleted: why, where the new name would be. */
+.rename-removal .rename-kind {
+  color: var(--bad);
+}
+.rename-why {
+  grid-column: 3 / 5;
+  color: var(--muted);
+}
 @media (max-width: 700px) {
   .rename-change {
     grid-template-columns: minmax(0, 1fr);
@@ -3979,6 +3987,20 @@ input.mono {
   color: var(--muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+}
+/* An option of the page's own, as a checkbox ("Group series"). */
+.lv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.lv-check input {
+  margin: 0;
+  accent-color: var(--accent);
 }
 .lv-chip {
   display: inline-flex;

@@ -16,7 +16,7 @@
 
 use anyhow::{Context, anyhow, bail};
 use futures::StreamExt;
-use libfish_model::{AlbumDetail, Artist, ArtistDetail, Author, AuthorDetail, Episode, KeyInfo, Library, Movie, Series, SeriesDetail, SyncPage};
+use libfish_model::{AlbumDetail, Artist, ArtistDetail, Author, AuthorDetail, BookEntry, BookFile, Episode, KeyInfo, Library, Movie, Series, SeriesDetail, SyncPage};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
@@ -171,6 +171,18 @@ impl BlofishClient {
     }
     pub async fn author(&self, id: i64) -> anyhow::Result<AuthorDetail> {
         self.get(&format!("/authors/{id}")).await
+    }
+    /// Every book of a kind ("audiobook" or "book"), with its author.
+    pub async fn books(&self, kind: &str) -> anyhow::Result<Vec<BookEntry>> {
+        self.get(&format!("/books?kind={kind}")).await
+    }
+    /// A book's files on disk, in order.
+    pub async fn book_files(&self, id: i64) -> anyhow::Result<Vec<BookFile>> {
+        #[derive(Deserialize)]
+        struct Files {
+            files: Vec<BookFile>,
+        }
+        Ok(self.get::<Files>(&format!("/books/{id}")).await?.files)
     }
 
     /// What changed since `since` (None: start over).

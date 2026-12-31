@@ -79,3 +79,26 @@ pub struct AuthorDetail {
     pub author: Author,
     pub books: Vec<Book>,
 }
+
+/// A book with its author, for a list of every book of a kind (`GET /books?kind=…`): what a
+/// player needs to show and sort a library of audiobooks.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct BookEntry {
+    #[serde(flatten)]
+    pub book: Book,
+    pub author_name: String,
+    /// "Asimov, Isaac" (the name when unknown).
+    pub author_sort_name: String,
+    /// The author's root folder (who may see the book goes by its library).
+    pub root_folder_id: i64,
+}
+
+/// One of a book's files on disk (an audiobook is often a folder of them, in order by name).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct BookFile {
+    pub path: String,
+    pub size: i64,
+    pub quality: Option<String>,
+}

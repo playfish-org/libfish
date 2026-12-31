@@ -7,6 +7,7 @@
 import type { LibraryKind } from "../api/types";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { createPortal } from "react-dom";
 import { errorMessage } from "../lib/format";
 import { img } from "../lib/images";
 
@@ -144,7 +145,9 @@ export function Modal({
       document.body.style.overflow = prev;
     };
   }, [onClose]);
-  return (
+  // (Drawn at the end of the page, not where it's used: a layer it's opened from, such as a TV detail
+  // page's info, would otherwise put whatever comes after that layer on top of it.)
+  return createPortal(
     <div className={noFade ? "modal-backdrop no-fade" : "modal-backdrop"} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={wide ? "modal modal-wide" : "modal"} role="dialog" aria-modal tabIndex={-1} ref={ref}>
         <div className="modal-head">
@@ -156,7 +159,8 @@ export function Modal({
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

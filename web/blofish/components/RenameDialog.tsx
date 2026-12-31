@@ -14,6 +14,10 @@ import { Icons } from "@libfish/web/components/icons";
 import { Button, Checkbox, Modal } from "@libfish/web/components/ui";
 
 const base = (p: string) => p.slice(p.lastIndexOf("/") + 1);
+/** What one item of the list is, and many. */
+const NOUNS: Partial<Record<LibraryKind, [string, string]>> = { movie: ["movie", "movies"], tv: ["series", "series"], music: ["artist", "artists"], audiobook: ["author", "authors"] };
+/** Whether renaming it changes anything (deleting extra copies counts). */
+const changes = (p: RenamePlan) => p.path !== p.new_path || p.files.length > 0 || (p.removals?.length ?? 0) > 0;
 /** `p` relative to `dir` when inside it ("Season 01/Show - S01E01.mkv"), else its file name. */
 const within = (p: string, dir: string) => (p.startsWith(dir + "/") ? p.slice(dir.length + 1) : base(p));
 
@@ -24,10 +28,10 @@ const within = (p: string, dir: string) => (p.startsWith(dir + "/") ? p.slice(di
 export default function RenameDialog({ mediaType, id, onClose }: { mediaType: LibraryKind; id?: number; onClose: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const noun = mediaType === "movie" ? "movie" : mediaType === "music" ? "artist" : "series";
-  const nouns = mediaType === "movie" ? "movies" : mediaType === "music" ? "artists" : "series";
-  const one = (i: number) => (mediaType === "movie" ? api.movies : mediaType === "music" ? api.artists : api.series).renamePreview(i);
-  const renameOne = (i: number) => (mediaType === "movie" ? api.movies : mediaType === "music" ? api.artists : api.series).rename(i);
+  const [noun, nouns] = NOUNS[mediaType] ?? NOUNS.tv!;
+  const kindApi = mediaType === "movie" ? api.movies : mediaType === "music" ? api.artists : mediaType === "audiobook" ? api.authors : api.series;
+  const one = (i: number) => kindApi.renamePreview(i);
+  const renameOne = (i: number) => kindApi.rename(i);
   const preview = useQuery({
     queryKey: ["rename", mediaType, id ?? "all"],
     queryFn: async (): Promise<RenamePlan[]> =>
@@ -35,7 +39,7 @@ export default function RenameDialog({ mediaType, id, onClose }: { mediaType: Li
     gcTime: 0,
   });
   const plans = preview.data ?? [];
-  const changing = plans.filter((p) => p.path !== p.new_path || p.files.length > 0);
+  const changing = plans.filter(changes);
   // Unticked items are left alone; all are ticked to begin with.
   const [skipped, setSkipped] = useState<Set<number>>(new Set());
   const chosen = changing.filter((p) => !skipped.has(p.id));
@@ -45,7 +49,8 @@ export default function RenameDialog({ mediaType, id, onClose }: { mediaType: Li
       id !== undefined ? renameOne(id) : api.library.rename(mediaType, chosen.map((p) => p.id)),
     {
       onSuccess: (r) => {
-        for (const key of [["movies"], ["series"], ["artists"], ["albums"], ["wanted"], ["history"], ["rename"]]) void qc.invalidateQueries({ queryKey: key });
+        for (const key of [["movies"], ["series"], ["artists"], ["albums"], ["authors"], ["author"], ["books"], ["audiobooks"], ["wanted"], ["history"], ["rename"]])
+          void qc.invalidateQueries({ queryKey: key });
         if (r.renamed) toast.success(`Renamed ${r.renamed} ${r.renamed === 1 ? noun : nouns}`);
         for (const f of r.failed) toast.error(`${f.title}: ${f.error}`);
         if (!r.failed.length) onClose();
@@ -78,10 +83,18 @@ export default function RenameDialog({ mediaType, id, onClose }: { mediaType: Li
         </>
       }
     >
-      <p className="muted small">
-        Folders and files are renamed to the formats in Settings → Media management, with subtitles and .nfo files that share a video's name.
-        Nothing is overwritten.
-      </p>
+      {mediaType === "audiobook" ? (
+        <p className="muted small">
+          Each book's folder moves into its author's folder, named to the formats in Settings → Media management from the book's details (Audible's, for
+          books found there), with its cover and anything else in it. A book that is one file gets the book file format. Extra copies of a book are deleted.
+          Nothing is overwritten.
+        </p>
+      ) : (
+        <p className="muted small">
+          Folders and files are renamed to the formats in Settings → Media management, with subtitles and .nfo files that share a video's name.
+          Nothing is overwritten.
+        </p>
+      )}
       {preview.isLoading && <p className="muted">Checking the library…</p>}
       {preview.error && <p className="form-error">{String(preview.error)}</p>}
       {preview.data && !changing.length && !plans.some((p) => p.problems.length) && (
@@ -98,10 +111,10 @@ export default function RenameDialog({ mediaType, id, onClose }: { mediaType: Li
       )}
       <ul className="rename-list">
         {plans.map((p) => {
-          const changes = p.path !== p.new_path || p.files.length > 0;
+          const changing = changes(p);
           return (
-            <li key={p.id} className={changes && skipped.has(p.id) ? "skipped" : undefined}>
-              {library && changes ? (
+            <li key={p.id} className={changing && skipped.has(p.id) ? "skipped" : undefined}>
+              {library && changing ? (
                 <Checkbox label={<strong>{p.title}</strong>} checked={!skipped.has(p.id)} onChange={(v) => toggle(p.id, v)} />
               ) : (
                 library && <strong>{p.title}</strong>
@@ -115,9 +128,16 @@ export default function RenameDialog({ mediaType, id, onClose }: { mediaType: Li
                     <span className="rename-to">{base(p.new_path)}</span>
                   </div>
                 )}
+                {p.removals?.map((r) => (
+                  <div key={r.path} className="rename-change rename-removal">
+                    <span className="rename-kind">Delete</span>
+                    <span className="rename-from">{base(r.path)}</span>
+                    <span className="rename-why">{r.why}</span>
+                  </div>
+                ))}
                 {p.files.map((f) => (
                   <div key={f.from} className="rename-change">
-                    <span className="rename-kind">File</span>
+                    <span className="rename-kind">{f.folder ? "Folder" : "File"}</span>
                     <span className="rename-from">{within(f.from, p.path)}</span>
                     <span className="rename-arrow">→</span>
                     <span className="rename-to">{within(f.to, p.new_path)}</span>

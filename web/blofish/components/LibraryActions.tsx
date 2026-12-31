@@ -32,7 +32,7 @@ export default function LibraryActions({ library }: { library: Library }) {
           {dupCount} {dupCount === 1 ? "duplicate" : "duplicates"}
         </Button>
       )}
-      {(video || library.kind === "music") && (
+      {(video || library.kind === "music" || library.kind === "audiobook") && (
         <Button icon={Icons.edit} onClick={() => setRenaming(true)} title="Rename folders and files to the naming formats">
           Rename files
         </Button>
