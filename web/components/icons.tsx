@@ -15,6 +15,13 @@ function Svg({ children }: { children: ReactNode }) {
 }
 
 export const Icons = {
+  /** Live TV: a television with an aerial. */
+  live: (
+    <Svg>
+      <rect x="3" y="8" width="18" height="12" rx="2" />
+      <path d="M8 3l4 5 4-5" />
+    </Svg>
+  ),
   discover: (
     <Svg>
       <circle cx="12" cy="12" r="9" />
