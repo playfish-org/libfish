@@ -238,7 +238,7 @@ function TorrentTab() {
               {/* (Built into Playfish: it runs the torrent client and connects to it itself.) */}
               {!s.built_in && (
                 <>
-                  <Field label="URL" wide hint="e.g. http://blofish-torrent:9091">
+                  <Field label="URL" wide hint="e.g. http://playfish-torrent:9091">
                     <input value={s.torrent_url} onChange={(e) => form.set("torrent_url", e.target.value)} inputMode="url" />
                   </Field>
                   <Field label="API key" wide hint="Leave empty: Blofish uses the key the torrent client created for itself. Fill in only if you set BLOFISH_TORRENT_API_KEY.">

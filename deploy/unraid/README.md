@@ -15,7 +15,7 @@ Each app has `deploy/unraid/deploy.sh`, which uses these:
 ```sh
 echo root@<server> > deploy/unraid/host   # once (git-ignored), or set UNRAID_HOST
 deploy/unraid/deploy.sh                   # everything
-deploy/unraid/deploy.sh blofish-torrent   # one image
+deploy/unraid/deploy.sh playfish-torrent   # one image
 ```
 
 The build (the commit, plus `-dirty-<time>` when there are changes not committed) is passed to

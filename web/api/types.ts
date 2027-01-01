@@ -53,7 +53,7 @@ export interface Settings {
   tmdb_api_key: string;              // TMDB v3 API key (or v4 read token); empty = use the built-in key
   readonly tmdb_built_in_key?: boolean; // read-only: this build has a TMDB key compiled in
   readonly built_in?: boolean;         // read-only: built into Playfish, which sets the torrent client and its connection itself
-  torrent_url: string;               // e.g. "http://blofish-torrent:9091"
+  torrent_url: string;               // e.g. "http://playfish-torrent:9091"
   torrent_api_key: string;
   plex_url: string;                  // "" = disabled
   plex_token: string;
@@ -178,14 +178,14 @@ export interface Share {
   has_password: boolean;
   /** Where it's mounted in Blofish and the torrent client, e.g. /shares/media. */
   mount_path: string;
-  /** null when blofish-mount couldn't be asked. */
+  /** null when playfish-mount couldn't be asked. */
   status: MountStatus | null;
   /** Root folders and the download folder on this share. */
   used_by: string[];
 }
 
 export interface Storage {
-  /** blofish-mount is part of this install. */
+  /** playfish-mount is part of this install. */
   available: boolean;
   error: string | null;
   shares_dir: string;
