@@ -59,7 +59,7 @@ export default function SystemPage() {
 
   return (
     <div className="page">
-      <PageHeader title="Services" subtitle="Blofish and its helpers: how each is doing, and their controls" />
+      <PageHeader title="Services" subtitle="Downloading and its helpers: how each is doing, and their controls" />
       <ServiceCards />
       <QueryView query={q}>
         {(s) => {

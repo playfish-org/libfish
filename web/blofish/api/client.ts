@@ -52,7 +52,7 @@ async function request<R>(method: string, path: string, body?: unknown, query?: 
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, "Cannot reach the Blofish server");
+    throw new ApiError(0, "Cannot reach the server");
   }
   const text = await res.text();
   if (!res.ok) {

@@ -181,7 +181,7 @@ function ShareDialog({ existing, sharesDir, onClose }: { existing: Share | null;
             </Field>
           </>
         )}
-        <Field label="Folder name" hint={<>Mounted at <code>{sharesDir}/{v.name || "…"}</code> in Blofish and the torrent client{existing ? "; can't be changed" : ""}</>}>
+        <Field label="Folder name" hint={<>Mounted at <code>{sharesDir}/{v.name || "…"}</code> in Playfish and the torrent client{existing ? "; can't be changed" : ""}</>}>
           <input
             value={v.name}
             disabled={!!existing}
@@ -197,7 +197,7 @@ function ShareDialog({ existing, sharesDir, onClose }: { existing: Share | null;
         <Field
           label="Mount options"
           wide
-          hint={nfs ? "Optional, e.g. nfsvers=4.1 or nfsvers=3,nolock. Default: hard" : "Optional, e.g. vers=3.0. Files are owned by the user Blofish runs as."}
+          hint={nfs ? "Optional, e.g. nfsvers=4.1 or nfsvers=3,nolock. Default: hard" : "Optional, e.g. vers=3.0. Files are owned by the user Playfish runs as."}
         >
           <input value={v.options} onChange={(e) => set({ options: e.target.value.trim() })} placeholder={nfs ? "hard" : ""} spellCheck={false} autoComplete="off" />
         </Field>
@@ -255,14 +255,14 @@ export function StorageTab() {
               )}
             </div>
             <p className="muted small">
-              NFS and SMB shares are mounted at <code>{st.shares_dir}/&lt;name&gt;</code> in Blofish and the torrent client, and mounted again by
+              NFS and SMB shares are mounted at <code>{st.shares_dir}/&lt;name&gt;</code> in Playfish and the torrent client, and mounted again by
               themselves if they drop. Then pick folders on them as root folders (Libraries) and as the download folder (Torrent client). Keep
               downloads on the same share as the library so imports can hardlink.
             </p>
             {!st.available && (
               <div className="notice notice-warn">
-                Network shares need the <code>blofish-mount</code> container, which this install doesn't run. It's in the standard{" "}
-                <code>docker-compose.yml</code>.
+                Network shares need the optional network-share container, which this install doesn't run: on Unraid, its template is next to
+                Playfish's in Apps; with Docker Compose, it's in the standard <code>docker-compose.yml</code>.
               </div>
             )}
             {st.error && <div className="notice notice-bad">✕ {st.error}</div>}

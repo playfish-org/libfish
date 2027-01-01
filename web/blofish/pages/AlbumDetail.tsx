@@ -133,7 +133,7 @@ function AlbumView({ a }: { a: AlbumDetail }) {
 
       <div className="seasons">
         {a.tracks.length === 0 ? (
-          <EmptyState title="No track list yet" hint="MusicBrainz hasn't answered with this album's tracks; Blofish tries again on the nightly refresh." />
+          <EmptyState title="No track list yet" hint="MusicBrainz hasn't answered with this album's tracks; Playfish tries again on the nightly refresh." />
         ) : (
           <section className="season open">
             <div className="table-wrap flush">

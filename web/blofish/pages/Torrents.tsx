@@ -45,7 +45,7 @@ function AddTorrentDialog({ onClose }: { onClose: () => void }) {
         <Field label="Magnet link or .torrent URL" wide>
           <textarea rows={4} value={link} onChange={(e) => setLink(e.target.value)} placeholder="magnet:?xt=urn:btih:… or https://…/file.torrent" autoFocus />
         </Field>
-        <Field label="Category" hint="Optional. Blofish uses “movies”, “tv” and “manual”.">
+        <Field label="Category" hint="Optional. Playfish uses “movies”, “tv” and “manual”.">
           <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="manual" />
         </Field>
       </div>
@@ -168,7 +168,7 @@ export default function Torrents() {
       <QueryView query={q} loadingLabel="Talking to the torrent daemon…">
         {(all) => {
           const list = all.filter(matches).sort((a, b) => b.added_at - a.added_at);
-          if (!all.length) return <EmptyState icon="🧲" title="No torrents" hint="Add a magnet link, or let Blofish grab something." />;
+          if (!all.length) return <EmptyState icon="🧲" title="No torrents" hint="Add a magnet link, or let Playfish grab something." />;
           if (!list.length) return <EmptyState title="Nothing matches" />;
           return (
             <div className="table-wrap">

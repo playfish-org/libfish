@@ -16,7 +16,9 @@
 
 use anyhow::{Context, anyhow, bail};
 use futures::StreamExt;
-use libfish_model::{AlbumDetail, Artist, ArtistDetail, Author, AuthorDetail, BookEntry, BookFile, Episode, KeyInfo, Library, Movie, Series, SeriesDetail, SyncPage};
+use libfish_model::{
+    AlbumDetail, Artist, ArtistDetail, Author, AuthorDetail, BookEntry, BookFile, Episode, KeyInfo, Library, Movie, Series, SeriesDetail, SyncPage,
+};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
@@ -53,7 +55,7 @@ impl BlofishClient {
     pub fn new(base: &str, key: &str, user_agent: &str) -> anyhow::Result<Self> {
         let base = base.trim().trim_end_matches('/').to_string();
         if !(base.starts_with("http://") || base.starts_with("https://")) {
-            bail!("Blofish's address should start with http:// or https://");
+            bail!("the address should start with http:// or https://");
         }
         let http = reqwest::Client::builder().user_agent(user_agent).connect_timeout(Duration::from_secs(10)).build()?;
         Ok(BlofishClient { base, key: key.trim().to_string(), http })
@@ -76,14 +78,14 @@ impl BlofishClient {
             .timeout(Duration::from_secs(60))
             .send()
             .await
-            .with_context(|| format!("can't reach Blofish at {}", self.base))?;
+            .with_context(|| format!("can't reach downloading at {}", self.base))?;
         match r.status().as_u16() {
-            401 => bail!("Blofish refused the API key (revoked?)"),
+            401 => bail!("downloading refused Playfish's key (revoked?)"),
             403 => {
                 // (Blofish says why: a service key from somewhere other than Playfish's address, say.)
                 let why = r.json::<serde_json::Value>().await.ok().and_then(|v| v["error"].as_str().map(str::to_string));
                 match why {
-                    Some(why) if why != "admin only" => bail!("Blofish refused the API key: {why}"),
+                    Some(why) if why != "admin only" => bail!("downloading refused Playfish's key: {why}"),
                     _ => bail!("the API key may not read {path}"),
                 }
             }
@@ -97,7 +99,7 @@ impl BlofishClient {
             bail!(NotFound);
         }
         let r = r.error_for_status()?;
-        r.json().await.with_context(|| format!("unexpected answer from Blofish for {path}"))
+        r.json().await.with_context(|| format!("unexpected answer from downloading for {path}"))
     }
 
     /// Whether the address and key work.
@@ -112,7 +114,7 @@ impl BlofishClient {
         if r.status().as_u16() == 404 {
             return Ok(KeyInfo { kind: "read".into(), name: String::new() });
         }
-        r.error_for_status()?.json().await.context("unexpected answer from Blofish for /key")
+        r.error_for_status()?.json().await.context("unexpected answer from downloading for /key")
     }
 
     /// Passes a call on to Blofish for a person (needs a service key): `path_and_query` is under
@@ -136,7 +138,7 @@ impl BlofishClient {
         if !body.is_empty() {
             req = req.body(body);
         }
-        req.send().await.with_context(|| format!("can't reach Blofish at {}", self.base))
+        req.send().await.with_context(|| format!("can't reach downloading at {}", self.base))
     }
 
     pub async fn libraries(&self) -> anyhow::Result<Vec<Library>> {
@@ -202,11 +204,11 @@ impl BlofishClient {
             .timeout(Duration::from_secs(30))
             .send()
             .await
-            .with_context(|| format!("can't reach Blofish at {}", self.base))?;
+            .with_context(|| format!("can't reach downloading at {}", self.base))?;
         match r.status().as_u16() {
             200 => Ok(Some(r.json().await?)),
             400 | 401 | 403 => Ok(None),
-            s => Err(anyhow!("Blofish answered {s} to the sign-in")),
+            s => Err(anyhow!("downloading answered {s} to the sign-in")),
         }
     }
 
@@ -238,7 +240,7 @@ pub struct NotFound;
 
 impl std::fmt::Display for NotFound {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("not in Blofish's library")
+        f.write_str("not in the library")
     }
 }
 

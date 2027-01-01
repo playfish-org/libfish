@@ -19,9 +19,9 @@ export const isInfoSetting = (s: DefinitionSetting) => s.type.startsWith("info")
 const STANDARD_INFO: Record<string, { title: string; text: string } | null> = {
   info_flaresolverr: {
     title: "Cloudflare",
-    text: "This site may sit behind Cloudflare's bot check. Blofish gets past it with FlareSolverr when one is set up in Settings → General.",
+    text: "This site may sit behind Cloudflare's bot check. Playfish gets past it with FlareSolverr when one is set up in Settings → General.",
   },
-  info_cookie: { title: "Cookie", text: "This site signs in with a browser cookie, which Blofish doesn't support yet." },
+  info_cookie: { title: "Cookie", text: "This site signs in with a browser cookie, which Playfish doesn't support yet." },
   info_useragent: { title: "User agent", text: "This site may expect the same user agent as the browser you use it from." },
   info_category_8000: null,
 };

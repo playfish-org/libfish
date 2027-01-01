@@ -306,12 +306,12 @@ function DefinitionDialog({
       </div>
       {missing && (
         <div className="notice notice-warn site-warning">
-          The site definition “{definition}” is no longer in the catalog, so Blofish can't search this site. Its settings are
+          The site definition “{definition}” is no longer in the catalog, so Playfish can't search this site. Its settings are
           shown read-only; you can still rename, enable or disable, or delete it.
         </div>
       )}
       {entry && !entry.supported && (
-        <div className="notice notice-warn site-warning">{entry.name} needs a login, which Blofish doesn't support yet.</div>
+        <div className="notice notice-warn site-warning">{entry.name} needs a login, which Playfish doesn't support yet.</div>
       )}
       <form
         className="form-grid"
@@ -772,7 +772,7 @@ export default function Indexers() {
     <div className="page">
       <PageHeader
         title="Indexers"
-        subtitle="Built-in sites Blofish searches itself, and Torznab feeds (Jackett, Prowlarr…)"
+        subtitle="Built-in sites Playfish searches itself, and Torznab feeds (Jackett, Prowlarr…)"
         actions={
           <>
             <Link className="btn btn-subtle" to="/indexers/search">

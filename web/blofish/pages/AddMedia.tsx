@@ -112,7 +112,7 @@ function AddDialog({ item, library, onClose }: { item: DiscoverItem; library?: L
             </select>
           </Field>
           {kind === "tv" && (
-            <Field label="Monitor" wide hint="Which episodes Blofish should look for">
+            <Field label="Monitor" wide hint="Which episodes Playfish should look for">
               <select value={monitor} onChange={(e) => setMonitor(e.target.value as MonitorOption)}>
                 <option value="all">All episodes</option>
                 <option value="future">Future episodes only</option>

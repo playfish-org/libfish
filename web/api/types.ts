@@ -52,6 +52,7 @@ export type MediaType = "movie" | "tv";
 export interface Settings {
   tmdb_api_key: string;              // TMDB v3 API key (or v4 read token); empty = use the built-in key
   readonly tmdb_built_in_key?: boolean; // read-only: this build has a TMDB key compiled in
+  readonly built_in?: boolean;         // read-only: built into Playfish, which sets the torrent client and its connection itself
   torrent_url: string;               // e.g. "http://blofish-torrent:9091"
   torrent_api_key: string;
   plex_url: string;                  // "" = disabled

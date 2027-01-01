@@ -75,7 +75,7 @@ function AddAuthorDialog({ found, library, onClose }: { found: AuthorLookup; lib
               ))}
             </select>
           </Field>
-          <Field label="Monitor" wide hint="Which of their books Blofish should look for">
+          <Field label="Monitor" wide hint="Which of their books Playfish should look for">
             <select value={monitor} onChange={(e) => setMonitor(e.target.value as BookMonitor)}>
               <option value="future">New books only</option>
               <option value="all">All their books</option>

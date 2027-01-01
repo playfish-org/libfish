@@ -187,7 +187,7 @@ function ArtistView({ a }: { a: ArtistDetail }) {
             {a.disambiguation && <span>{a.disambiguation}</span>}
             {a.country && <span>{a.country}</span>}
             {a.mbid.startsWith("local:") ? (
-              <span title="Found on disk; Blofish hasn't found it on MusicBrainz (yet)">on disk only</span>
+              <span title="Found on disk; not found on MusicBrainz (yet)">on disk only</span>
             ) : (
               <a href={`https://musicbrainz.org/artist/${a.mbid}`} target="_blank" rel="noreferrer">
                 MusicBrainz
@@ -281,7 +281,7 @@ function ArtistView({ a }: { a: ArtistDetail }) {
       {deleting && (
         <ConfirmDialog
           title={`Delete ${a.name}?`}
-          message="The artist and its albums are removed from Blofish's library."
+          message="The artist and its albums are removed from the library."
           options={[{ key: "files", label: "Also delete the artist's folder from disk", hint: a.path }]}
           loading={remove.isPending}
           onConfirm={(o) => remove.mutate(o.files ?? false)}

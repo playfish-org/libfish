@@ -275,7 +275,7 @@ function SeriesView({ s }: { s: SeriesDetail }) {
       {deleting && (
         <ConfirmDialog
           title={`Delete ${s.title}?`}
-          message="The series and its episodes are removed from Blofish's library."
+          message="The series and its episodes are removed from the library."
           options={[{ key: "files", label: "Also delete the series folder from disk", hint: s.path }]}
           loading={remove.isPending}
           onConfirm={(o) => remove.mutate(o.files ?? false)}

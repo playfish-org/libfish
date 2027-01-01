@@ -146,7 +146,7 @@ export default function Artists({ library }: { library: Library }) {
               <EmptyState
                 icon="🎵"
                 title="No artists yet"
-                hint="Add an artist and Blofish looks for their albums. Music already in the root folder is added by the next scan."
+                hint="Add an artist and Playfish looks for their albums. Music already in the root folder is added by the next scan."
                 action={
                   <Link className="btn btn-primary" to={addPath}>
                     Add artist

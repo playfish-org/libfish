@@ -70,7 +70,7 @@ export default function ServiceCards() {
   const t = s.torrent;
   return (
     <div className="health-grid service-grid">
-      <Card name="Blofish" result={{ ok: true, message: `Version ${s.version}` }}>
+      <Card name="Downloads" result={{ ok: true, message: `Version ${s.version}` }}>
         {s.started_at && <div>Started {formatRelative(s.started_at)}</div>}
         <div className="muted">Its scheduled tasks are below.</div>
       </Card>

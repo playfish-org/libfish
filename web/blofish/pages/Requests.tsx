@@ -170,7 +170,7 @@ export default function Requests() {
 
   return (
     <div className="page">
-      <PageHeader title={isAdmin ? "Requests" : "My Requests"} subtitle={isAdmin ? "Approve or decline what people asked for" : "What you asked Blofish to find"} />
+      <PageHeader title={isAdmin ? "Requests" : "My Requests"} subtitle={isAdmin ? "Approve or decline what people asked for" : "What you asked for"} />
       <div className="toolbar">
         <Segmented<Filter>
           value={filter}

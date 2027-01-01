@@ -88,7 +88,7 @@ function AddArtistDialog({ artist, library, onClose }: { artist: ArtistLookup; l
               ))}
             </select>
           </Field>
-          <Field label="Monitor" wide hint="Which albums Blofish should look for. EPs, live albums and compilations can be picked on the artist's page.">
+          <Field label="Monitor" wide hint="Which albums Playfish should look for. EPs, live albums and compilations can be picked on the artist's page.">
             <select value={monitor} onChange={(e) => setMonitor(e.target.value as AlbumMonitor)}>
               <option value="all">All studio albums</option>
               <option value="latest">The latest album</option>

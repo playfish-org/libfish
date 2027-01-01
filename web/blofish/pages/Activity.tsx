@@ -201,7 +201,7 @@ function SeedingSection({ items, now }: { items: SeedItem[]; now: number }) {
                           <span className="muted small">{t.goal}</span>
                         </>
                       ) : (
-                        <span className="muted small" title="Not grabbed by Blofish (or not imported), so it seeds until you remove it">
+                        <span className="muted small" title="Not grabbed by Playfish (or not imported), so it seeds until you remove it">
                           kept
                         </span>
                       )}

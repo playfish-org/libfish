@@ -341,7 +341,7 @@ function LibraryDialog({ existing, kind, profiles: allProfiles, onClose }: { exi
         </Field>
         <Field label="Quality profile" hint="For titles added to this library">
           <select value={profile ?? ""} onChange={(e) => setProfile(e.target.value ? Number(e.target.value) : null)}>
-            <option value="">Blofish's default</option>
+            <option value="">The default</option>
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}

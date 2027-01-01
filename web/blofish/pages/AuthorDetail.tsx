@@ -205,7 +205,7 @@ function AuthorView({ a }: { a: AuthorDetail }) {
       {deleting && (
         <ConfirmDialog
           title={`Remove ${a.name}?`}
-          message="The author and their books leave Blofish's library. Files on disk aren't touched."
+          message="The author and their books leave the library. Files on disk aren't touched."
           confirmLabel="Remove"
           loading={remove.isPending}
           onConfirm={() => remove.mutate()}

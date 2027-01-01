@@ -176,7 +176,7 @@ function MovieView({ m }: { m: Movie }) {
       {deleting && (
         <ConfirmDialog
           title={`Delete ${m.title}?`}
-          message="The movie is removed from Blofish's library."
+          message="The movie is removed from the library."
           options={[{ key: "files", label: "Also delete the movie files from disk", hint: m.file?.path }]}
           loading={remove.isPending}
           onConfirm={(o) => remove.mutate(o.files ?? false)}

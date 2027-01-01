@@ -158,7 +158,7 @@ function GeneralTab() {
                 wide
                 hint={
                   s.tmdb_built_in_key
-                    ? "Optional. Blofish has a key built in; enter your own only to use it instead."
+                    ? "Optional. A key is built in; enter your own only to use it instead."
                     : "A v3 API key or a v4 read access token from themoviedb.org"
                 }
               >
@@ -180,24 +180,26 @@ function GeneralTab() {
             </div>
             {form.testTarget === "tmdb" && <TestResultNote result={form.testResult} />}
           </section>
-          <section className="panel">
-            <h3>Playfish</h3>
-            <p className="muted small">People use Blofish through Playfish. Blofish's own page sends them there.</p>
-            <div className="form-grid">
-              <Field label="Playfish's address" wide hint="Where people open Playfish, e.g. http://nas:7980">
-                <input value={s.playfish_url ?? ""} onChange={(e) => form.set("playfish_url", e.target.value)} inputMode="url" placeholder="http://nas:7980" />
-              </Field>
-            </div>
-          </section>
+          {!s.built_in && (
+            <section className="panel">
+              <h3>Playfish</h3>
+              <p className="muted small">People use Blofish through Playfish. Blofish's own page sends them there.</p>
+              <div className="form-grid">
+                <Field label="Playfish's address" wide hint="Where people open Playfish, e.g. http://nas:7980">
+                  <input value={s.playfish_url ?? ""} onChange={(e) => form.set("playfish_url", e.target.value)} inputMode="url" placeholder="http://nas:7980" />
+                </Field>
+              </div>
+            </section>
+          )}
           <section className="panel">
             <h3>Cloudflare bot checks</h3>
             <p className="muted small">
-              Some sites hide behind Cloudflare's or DDoS-Guard's bot check. Blofish can get past it with{" "}
+              Some sites hide behind Cloudflare's or DDoS-Guard's bot check. Playfish can get past it with{" "}
               <a href="https://github.com/FlareSolverr/FlareSolverr" target="_blank" rel="noreferrer noopener">
                 FlareSolverr
               </a>
-              , a small service that opens the page in a real browser. It is only used when a site asks for the check. The
-              docker-compose file runs one at <code>http://flaresolverr:8191</code>.
+              , a small service that opens the page in a real browser (on Unraid: from Apps). It is only used when a site asks for
+              the check.
             </p>
             <div className="form-grid">
               <Field label="FlareSolverr URL" wide hint="Leave empty to turn it off">
@@ -231,14 +233,19 @@ function TorrentTab() {
       {(s) => (
         <>
           <section className="panel">
-            <h3>blofish-torrent daemon</h3>
+            <h3>Torrent client</h3>
             <div className="form-grid">
-              <Field label="URL" wide hint="e.g. http://blofish-torrent:9091">
-                <input value={s.torrent_url} onChange={(e) => form.set("torrent_url", e.target.value)} inputMode="url" />
-              </Field>
-              <Field label="API key" wide hint="Leave empty: Blofish uses the key the torrent client created for itself. Fill in only if you set BLOFISH_TORRENT_API_KEY.">
-                <input value={s.torrent_api_key} placeholder="Automatic" onChange={(e) => form.set("torrent_api_key", e.target.value)} spellCheck={false} autoComplete="off" />
-              </Field>
+              {/* (Built into Playfish: it runs the torrent client and connects to it itself.) */}
+              {!s.built_in && (
+                <>
+                  <Field label="URL" wide hint="e.g. http://blofish-torrent:9091">
+                    <input value={s.torrent_url} onChange={(e) => form.set("torrent_url", e.target.value)} inputMode="url" />
+                  </Field>
+                  <Field label="API key" wide hint="Leave empty: Blofish uses the key the torrent client created for itself. Fill in only if you set BLOFISH_TORRENT_API_KEY.">
+                    <input value={s.torrent_api_key} placeholder="Automatic" onChange={(e) => form.set("torrent_api_key", e.target.value)} spellCheck={false} autoComplete="off" />
+                  </Field>
+                </>
+              )}
               <Field
                 label="Download folder"
                 wide
@@ -285,7 +292,7 @@ function PlexTab() {
         <>
           <section className="panel">
             <h3>Plex Media Server</h3>
-            <p className="muted small">Blofish asks Plex to refresh the matching library section after each import. Leave the URL empty to disable.</p>
+            <p className="muted small">Playfish asks Plex to refresh the matching library section after each import. Leave the URL empty to disable.</p>
             <div className="form-grid">
               <Field label="URL" wide hint="e.g. http://192.168.1.10:32400">
                 <input value={s.plex_url} onChange={(e) => form.set("plex_url", e.target.value)} inputMode="url" />
@@ -302,7 +309,7 @@ function PlexTab() {
           <section className="panel">
             <h3>Audiobookshelf</h3>
             <p className="muted small">
-              Serves your books and audiobooks. Blofish asks it to rescan after importing a book. Leave the URL empty to disable. The API token
+              Serves your books and audiobooks. Playfish asks it to rescan after importing a book. Leave the URL empty to disable. The API token
               is under Settings → Users → your user in Audiobookshelf.
             </p>
             <div className="form-grid">
@@ -453,7 +460,7 @@ function LibraryScanPanel() {
         <section className="panel">
           <h3>Library scan</h3>
           <p className="muted small">
-            Blofish checks the root folders for files added or deleted outside it, so it knows what you already have and never downloads it
+            Playfish checks the root folders for files added or deleted outside it, so it knows what you already have and never downloads it
             twice. Network shares don't announce changes, so the scan runs on a timer.
           </p>
           <div className="form-grid">
@@ -464,10 +471,10 @@ function LibraryScanPanel() {
           <Toggle
             checked={s.library_scan_add_new}
             onChange={(v) => form.set("library_scan_add_new", v)}
-            label="Add folders Blofish doesn't know, matched on TMDB by name, e.g. “Alien (1979)” (music: on MusicBrainz, by tags or name)"
+            label="Add folders Playfish doesn't know, matched on TMDB by name, e.g. “Alien (1979)” (music: on MusicBrainz, by tags or name)"
           />
           <p className="muted small">
-            Movies found this way are added unmonitored, so Blofish doesn't hunt for upgrades. Series found this way get new episodes only.
+            Movies found this way are added unmonitored, so Playfish doesn't hunt for upgrades. Series found this way get new episodes only.
             Artists found this way are added unmonitored, with the albums on disk monitored; each scan asks MusicBrainz about a limited
             number of folders, so a big music collection is added over a few scans.
           </p>
@@ -505,7 +512,7 @@ function PicturesPanel() {
         <section className="panel">
           <h3>Image cache</h3>
           <p className="muted small">
-            Pictures of these kinds are fetched once by Blofish, kept on the server and shown at the size a page needs; your library's are
+            Pictures of these kinds are fetched once by Playfish, kept on the server and shown at the size a page needs; your library's are
             fetched ahead of time. Kinds left off load their pictures straight from where they come from, every time. Cached pictures of a
             kind you turn off are removed after two months, or at once with Clear in <Link to="/system">System</Link>.
           </p>
@@ -601,7 +608,7 @@ function NamingPanel() {
         <section className="panel">
           <h3>Naming</h3>
           <p className="muted small">
-            How Blofish names the folders it creates and the files it imports. Tokens work as in Radarr and Sonarr; brackets left empty by a
+            How Playfish names the folders it creates and the files it imports. Tokens work as in Radarr and Sonarr; brackets left empty by a
             missing value are dropped. Files already in the library keep their names.
           </p>
           <div className="toggle-list">
@@ -971,10 +978,13 @@ function UserDialog({ existing, onClose }: { existing: UserItem | null; onClose:
 }
 
 function UsersTab() {
+  // (Built into Playfish: the only key is Playfish's own, made at setup; revoking it would cut
+  // Playfish off, so keys aren't shown.)
+  const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings.get });
   return (
     <>
       <UsersPanel />
-      <ApiKeysPanel />
+      {settings.data && !settings.data.built_in && <ApiKeysPanel />}
     </>
   );
 }
