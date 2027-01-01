@@ -10,8 +10,8 @@
  * gliding is done here, a frame at a time.
  *
  * A preference of this device (Playfish: Preferences → This device → Animations), kept in this
- * browser under the app's own key (motionKey): on unless the system asks for less motion. Off,
- * everything moves at once (class "motion" on <html> switches the CSS animations).
+ * browser under the app's own key (motionKey): off until it's turned on (TVs are slow enough
+ * without it). Off, everything moves at once (class "motion" on <html> switches the CSS animations).
  */
 
 // (Kept on the page, not in this module: a development server may load this module twice.)
@@ -25,8 +25,7 @@ export function motionKey(k: string) {
 
 export function motionOn(): boolean {
   const saved = localStorage.getItem(key());
-  if (saved !== null) return saved === "on";
-  return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  return saved === "on";
 }
 
 export function setMotion(on: boolean) {
@@ -63,7 +62,9 @@ export function glide(t: Target, axis: Axis, to: number, ms = 260, now = false) 
   }
   const start = performance.now();
   const step = (time: number) => {
-    const k = Math.min(1, (time - start) / ms);
+    // (A frame's time is when the frame began, which can be a moment before the glide did: never
+    // below 0, or the easing would throw the page far back, to the top.)
+    const k = Math.max(0, Math.min(1, (time - start) / ms));
     const eased = 1 - Math.pow(1 - k, 3);
     write(t, axis, from + (to - from) * eased);
     frames[axis] = k < 1 ? requestAnimationFrame(step) : undefined;

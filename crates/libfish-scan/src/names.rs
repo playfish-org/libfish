@@ -290,6 +290,16 @@ pub fn episode_of(path: &Path) -> Option<(i64, Vec<i64>)> {
     Some((season, vec![ep]))
 }
 
+/// The episodes a series' files are, by their names: (season, episode).
+pub fn episodes_in(videos: &[crate::disk::Video]) -> HashSet<(i64, i64)> {
+    videos.iter().filter_map(|v| episode_of(&v.path)).flat_map(|(season, eps)| eps.into_iter().map(move |e| (season, e))).collect()
+}
+
+/// How many of those episodes a series on TMDB has (by its seasons' episode counts).
+pub fn fit(seasons: &[tmdb::SeasonSummary], episodes: &HashSet<(i64, i64)>) -> usize {
+    episodes.iter().filter(|(s, e)| seasons.iter().any(|x| x.season_number == *s && *e >= 1 && *e <= x.episode_count)).count()
+}
+
 /// An episode's title from its file name, when it has one after the episode number:
 /// "Show - S01E02 - The Title.mkv", "Show.S01E02.The.Title.1080p.WEB-DL.mkv" → "The Title".
 pub fn episode_title(path: &Path) -> Option<String> {
@@ -435,5 +445,21 @@ mod tests {
         assert_eq!(t("/tv/Show/Show - S01E02.mkv"), None);
         assert_eq!(t("/tv/Show/Show.S01E02.1080p.WEB-DL.mkv"), None);
         assert_eq!(t("/tv/Show/Season 2/Episode 04.mkv"), None);
+    }
+
+    #[test]
+    fn files_fit_a_series() {
+        let v = |p: &str| crate::disk::Video { path: p.into(), size: 1 };
+        let eps = episodes_in(&[
+            v("/s/Season 01/Show - S01E01 - A.mkv"),
+            v("/s/Season 01/Show - S01E02 - B.mkv"),
+            v("/s/Specials/Show - S00E01.mkv"),
+            v("/s/Season 04/Show - S04E09.mkv"),
+        ]);
+        assert_eq!(eps.len(), 4);
+        let season = |n: i64, count: i64| tmdb::SeasonSummary { season_number: n, name: String::new(), episode_count: count, air_date: None };
+        // (The miniseries: a season of two; the series: specials and four seasons.)
+        assert_eq!(fit(&[season(0, 12), season(1, 2)], &eps), 3);
+        assert_eq!(fit(&[season(0, 5), season(1, 13), season(4, 20)], &eps), 4);
     }
 }

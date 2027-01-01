@@ -40,6 +40,8 @@ export interface RemoteOptions {
   noScroll?: string;
   /** Home's paths (Back there opens the menu, and Back in the menu closes the app): ["/"]. */
   home?: string[];
+  /** A page that puts the focus back itself when it's come back to (a guide that builds only some of its rows). */
+  ownFocus?: string;
 }
 
 // (Kept on the page, not in this module: a development server may load this module twice, once
@@ -145,10 +147,15 @@ function nearest(from: HTMLElement, dir: Dir): HTMLElement | null {
 /** Where to start on a page: its first card, else its main button (Play), else its first link. */
 function first(): HTMLElement | null {
   const main = document.querySelector<HTMLElement>(".content") ?? document.body;
-  const all = [...main.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
+  // The first of a kind that can be seen. (Not every control on the page checked: each check asks
+  // where it is, and on a TV a page full of them took seconds, asked again as the page was built.)
+  const firstOf = (selector: string, root: ParentNode = main) => {
+    for (const el of root.querySelectorAll<HTMLElement>(selector)) if (visible(el)) return el;
+    return null;
+  };
   // (A film's or series' page on a TV starts on Play, above its episodes.)
-  if (main.querySelector(sel(opts().startOnPrimary))) return all.find((el) => el.matches(".btn-primary")) ?? all[0] ?? null;
-  return all.find((el) => el.matches(".media-card")) ?? all.find((el) => el.matches(".btn-primary")) ?? all[0] ?? [...scope().querySelectorAll<HTMLElement>(FOCUSABLE)].find(visible) ?? null;
+  if (main.querySelector(sel(opts().startOnPrimary))) return firstOf(FOCUSABLE.split(", ").map((f) => `${f}.btn-primary`).join(", ")) ?? firstOf(FOCUSABLE);
+  return firstOf(".media-card") ?? firstOf(".btn-primary") ?? firstOf(FOCUSABLE) ?? firstOf(FOCUSABLE, scope());
 }
 
 const ARROWS: Record<string, Dir> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
@@ -293,11 +300,16 @@ function restore(): boolean {
     return false;
   }
   const spot = spots.get(restoring.key);
-  const el = spot && find(spot.id);
-  if (!spot || !el || !visible(el)) {
+  // (Nothing kept for this page: it has nothing to wait for.)
+  if (!spot) {
+    restoring = null;
+    return false;
+  }
+  const el = find(spot.id);
+  if (!el || !visible(el)) {
     // (Not drawn yet: tried again as the page changes. A long library builds only the cards near
     // where it's scrolled, so it's scrolled back first, once it's long enough.)
-    if (spot && document.documentElement.scrollHeight - window.innerHeight >= spot.y - 1 && Math.abs(window.scrollY - spot.y) > 1) window.scrollTo({ top: spot.y });
+    if (document.documentElement.scrollHeight - window.innerHeight >= spot.y - 1 && Math.abs(window.scrollY - spot.y) > 1) window.scrollTo({ top: spot.y });
     return true;
   }
   restoring = null;
@@ -500,7 +512,7 @@ function startRemote() {
   // Where the focus is on each page, for coming back to it; and coming back.
   document.addEventListener("focusin", (e) => {
     const el = e.target as HTMLElement;
-    if (restoring || inMenu(el) || !el.closest(".content")) return;
+    if (restoring || inMenu(el) || !el.closest(".content") || el.closest(sel(opts().ownFocus))) return;
     spots.set(pageKey(), { id: describe(el), y: window.scrollY });
   });
   window.addEventListener(
@@ -520,6 +532,8 @@ function startRemote() {
     // (Not in the player: there the remote's keys go to the video until someone presses Down.)
     // (The logo at the top of the sidebar is where Android's web view puts the focus at first.)
     if (restore()) return;
+    // (A page that puts the focus where it wants itself, when it's ready.)
+    if (document.querySelector(sel(opts().ownFocus))) return;
     const nothing = !a || a === document.body || (a as HTMLElement).matches(".sidebar-brand");
     if (nothing && !document.querySelector(sel(opts().player))) first()?.focus({ preventScroll: true });
   };

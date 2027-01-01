@@ -35,7 +35,7 @@ pub fn allowed(u: &url::Url) -> bool {
     }
     let Some(host) = u.host_str() else { return false };
     const EXACT: &[&str] =
-        &["image.tmdb.org", "coverartarchive.org", "covers.openlibrary.org", "thumb.wikimedia.org", "upload.wikimedia.org", "m.media-amazon.com", "images.pluto.tv", "provider-static.plex.tv"];
+        &["image.tmdb.org", "coverartarchive.org", "covers.openlibrary.org", "thumb.wikimedia.org", "upload.wikimedia.org", "m.media-amazon.com", "images.pluto.tv", "provider-static.plex.tv", "canvas-lb.tubitv.com", "pluto.tv", "www.plex.tv", "mcdn.tubitv.com"];
     const SUFFIX: &[&str] = &[".archive.org", ".ssl-images-amazon.com", ".media-amazon.com", ".fanart.tv", ".audnex.us"];
     host == "archive.org" || EXACT.contains(&host) || SUFFIX.iter().any(|s| host.ends_with(s))
 }

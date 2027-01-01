@@ -393,6 +393,23 @@ impl Tmdb {
         self.get(&format!("/movie/{id}"), &[]).await
     }
 
+    /// TMDB's ids for an id elsewhere (`source`: "tvdb_id" or "imdb_id"): (films, series).
+    pub async fn find(&self, id: &str, source: &str) -> anyhow::Result<(Vec<i64>, Vec<i64>)> {
+        #[derive(Deserialize)]
+        struct Id {
+            id: i64,
+        }
+        #[derive(Deserialize)]
+        struct Found {
+            #[serde(default)]
+            movie_results: Vec<Id>,
+            #[serde(default)]
+            tv_results: Vec<Id>,
+        }
+        let f: Found = self.get(&format!("/find/{id}"), &[("external_source", source)]).await?;
+        Ok((f.movie_results.into_iter().map(|x| x.id).collect(), f.tv_results.into_iter().map(|x| x.id).collect()))
+    }
+
     pub async fn tv(&self, id: i64) -> anyhow::Result<TvDetail> {
         self.get(&format!("/tv/{id}"), &[("append_to_response", "external_ids")]).await
     }

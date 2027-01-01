@@ -18,5 +18,6 @@ pub mod frame;
 pub mod music;
 pub mod names;
 pub mod parser;
+pub mod plexmatch;
 pub mod quality;
 pub mod tmdb;

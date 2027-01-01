@@ -7,7 +7,7 @@
 import type { LibraryKind } from "../api/types";
 
 /** Hosts the server's image cache fetches from (kept in step with `images::allowed`). */
-const CACHED_HOST = /^https?:\/\/([^/]+\.)?(image\.tmdb\.org|coverartarchive\.org|archive\.org|covers\.openlibrary\.org|thumb\.wikimedia\.org|upload\.wikimedia\.org|media-amazon\.com|ssl-images-amazon\.com|fanart\.tv|audnex\.us|images\.pluto\.tv|provider-static\.plex\.tv)\//;
+const CACHED_HOST = /^https?:\/\/([^/]+\.)?(image\.tmdb\.org|coverartarchive\.org|archive\.org|covers\.openlibrary\.org|thumb\.wikimedia\.org|upload\.wikimedia\.org|media-amazon\.com|ssl-images-amazon\.com|fanart\.tv|audnex\.us|images\.pluto\.tv|provider-static\.plex\.tv|canvas-lb\.tubitv\.com|pluto\.tv|www\.plex\.tv|mcdn\.tubitv\.com)\//;
 
 /** Library kinds whose pictures skip the cache (Settings → Media → Pictures), from /auth/status. */
 let uncached = new Set<string>();
