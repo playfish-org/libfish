@@ -261,8 +261,9 @@ export function StorageTab() {
             </p>
             {!st.available && (
               <div className="notice notice-warn">
-                Network shares need the optional network-share container, which this install doesn't run: on Unraid, its template is next to
-                Playfish's in Apps; with Docker Compose, it's in the standard <code>docker-compose.yml</code>.
+                Network shares need the optional network-share container, which this install doesn't run (with Docker Compose: its{" "}
+                <code>shares</code> profile). On Unraid, mount shares on the server instead (e.g. with Unassigned Devices) and give Playfish their
+                folder in its template.
               </div>
             )}
             {st.error && <div className="notice notice-bad">✕ {st.error}</div>}
